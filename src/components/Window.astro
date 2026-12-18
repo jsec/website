@@ -5,12 +5,13 @@ interface Props {
   x: number;
   y: number;
   width: number;
+  height?: number;
   closed?: boolean;
   menu?: string[];
   location?: string;
   status?: string;
 }
-const { id, title, x, y, width, closed = false, menu, location, status } = Astro.props;
+const { id, title, x, y, width, height, closed = false, menu, location, status } = Astro.props;
 ---
 
 <section
@@ -18,7 +19,12 @@ const { id, title, x, y, width, closed = false, menu, location, status } = Astro
   class:list={["win", { off: closed, closed }]}
   data-title={title}
   aria-label={title}
-  style={`left: ${x}px; top: ${y}px; width: ${width}px`}
+  style={{
+    left: `${x}px`,
+    top: `${y}px`,
+    width: `min(${width}px, 100% - ${x}px)`,
+    height: height && `${height}px`,
+  }}
 >
   <div class="titlebar">
     <span>{title}</span>

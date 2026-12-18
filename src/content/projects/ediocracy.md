@@ -1,6 +1,6 @@
 ---
 title: "ediocracy"
-summary: "An X12 parser and guide for reading 271 (healthcare eligibility benefit) responses"
+summary: "An X12 parser and guide for healthcare eligibility responses"
 date: "2026-09-20"
 status: "active"
 featured: true

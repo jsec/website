@@ -56,7 +56,8 @@ const current = jobs.find((job) => job.data.dateEnd === "Now");
   title="work - File Browser"
   x={150}
   y={30}
-  width={700}
+  width={800}
+  height={480}
   closed
   menu={["File", "Edit", "View", "Go", "Bookmarks", "Help"]}
   location="/home/jarrod/work"
@@ -85,19 +86,25 @@ const current = jobs.find((job) => job.data.dateEnd === "Now");
   title="projects - File Browser"
   x={150}
   y={30}
-  width={420}
+  width={800}
+  height={480}
   closed
+  menu={["File", "Edit", "View", "Go", "Bookmarks", "Help"]}
   location="/home/jarrod/projects"
   status={`${projects.length} items`}
 >
-  <div class="win-body text" style="gap: 14px">
+  <div class="list" style="--columns: 1fr 3.4fr 0.8fr">
+    <div class="list-row list-head">
+      <span>Name</span>
+      <span>Description</span>
+      <span>Date</span>
+    </div>
     {projects.map((project) => (
-      <div>
-        <a href={`#project-${project.id}`} style="font-weight: bold">
-          {project.data.title}
-        </a>
-        <div>{project.data.summary}</div>
-      </div>
+      <a class="list-row" href={`#project-${project.id}`}>
+        <span>{project.data.title}</span>
+        <span>{project.data.summary}</span>
+        <span>{month(project.data.date)}</span>
+      </a>
     ))}
   </div>
 </Window>
