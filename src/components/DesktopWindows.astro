@@ -132,9 +132,17 @@ const current = jobs.find((job) => job.data.dateEnd === "Now");
       <h1>{project.data.title}</h1>
       <Content />
       <p>
-        {project.data.repo && <a href={project.data.repo}>Source</a>}
-        {project.data.repo && project.data.demo && " · "}
-        {project.data.demo && <a href={project.data.demo}>Live site</a>}
+        {project.data.repo && (
+          <a href={project.data.repo} target="_blank" rel="noopener noreferrer">
+            Source
+          </a>
+        )}
+        {project.data.repo && project.data.site && " · "}
+        {project.data.site && (
+          <a href={project.data.site} target="_blank" rel="noopener noreferrer">
+            Live site
+          </a>
+        )}
       </p>
     </div>
   </Window>

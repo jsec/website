@@ -32,7 +32,7 @@ const projects = defineCollection({
     status: z.enum(["active", "maintained", "archived"]).default("active"),
     facts: z.record(z.string(), z.string()).default({}),
     repo: z.string().url().optional(),
-    demo: z.string().url().optional(),
+    site: z.string().url().optional(),
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),
   }),
