@@ -1,26 +1,32 @@
 ---
 import Shell from "../layouts/Shell.astro";
-import Prompt from "../components/Prompt.astro";
+import Window from "../components/Window.astro";
 ---
-<Shell title="404">
-  <section class="block">
-    <Prompt cwd="~"><span>cat <span data-path>{"{path}"}</span></span></Prompt>
-    <span class="dim">cat: <span data-path>{"{path}"}</span>: No such file or directory</span>
-    <p class="sans lead">Either I moved it or you typed it. Both are recoverable.</p>
-  </section>
 
-  <section class="block">
-    <Prompt cwd="~"><a href="/">cd ~</a></Prompt>
-    <Prompt cwd="~"><a href="/blog">ls blog</a></Prompt>
-    <Prompt cwd="~"><button data-palette-open>grep -ri</button></Prompt>
-  </section>
-
+<Shell title="Not found">
+  <Window id="not-found" title="Error" x={260} y={120} width={440}>
+    <div style="display: flex; gap: 16px; padding: 18px 18px 8px">
+      <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true" style="flex: none">
+        <circle cx="24" cy="24" r="21" fill="#d23c2f" stroke="#8c1d15" stroke-width="2" />
+        <path d="M16 16l16 16M32 16L16 32" stroke="#fff" stroke-width="5" stroke-linecap="round" />
+      </svg>
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <strong style="font-size: 15px">
+          Could not find "<span data-path>this page</span>".
+        </strong>
+        <p style="margin: 0">Either I moved it or the address is mistyped.</p>
+      </div>
+    </div>
+    <div style="display: flex; justify-content: flex-end; padding: 12px">
+      <a
+        href="/"
+        style="min-height: 30px; padding: 0 16px; border: 1px solid var(--border); border-radius: 3px; background: linear-gradient(#fdfcfb, #e4dfd8); color: var(--text); text-decoration: none; display: inline-flex; align-items: center"
+      >
+        Go to the desktop
+      </a>
+    </div>
+  </Window>
   <script is:inline>
     for (const el of document.querySelectorAll("[data-path]")) el.textContent = location.pathname;
   </script>
 </Shell>
-
-<style>
-  .block { display: flex; flex-direction: column; gap: 12px; }
-  .lead { font-size: 16px; line-height: 26px; color: var(--body); }
-</style>

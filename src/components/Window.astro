@@ -1,0 +1,46 @@
+---
+interface Props {
+  id: string;
+  title: string;
+  x: number;
+  y: number;
+  width: number;
+  closed?: boolean;
+  menu?: string[];
+  location?: string;
+  status?: string;
+}
+const { id, title, x, y, width, closed = false, menu, location, status } = Astro.props;
+---
+
+<section
+  id={id}
+  class:list={["win", { off: closed, closed }]}
+  data-title={title}
+  aria-label={title}
+  style={`left: ${x}px; top: ${y}px; width: ${width}px`}
+>
+  <div class="titlebar">
+    <span>{title}</span>
+    <button class="wbtn minimize" aria-label={`Minimize ${title}`}></button>
+    <button class="wbtn maximize" aria-label={`Maximize ${title}`}></button>
+    <a class="wbtn close" href="#" aria-label={`Close ${title}`}>
+      ×
+    </a>
+  </div>
+  {menu && (
+    <div class="menubar" aria-hidden="true">
+      {menu.map((item) => (
+        <span>{item}</span>
+      ))}
+    </div>
+  )}
+  {location && (
+    <div class="location">
+      <span>Location:</span>
+      <span>{location}</span>
+    </div>
+  )}
+  <slot />
+  {status && <div class="statusbar">{status}</div>}
+</section>

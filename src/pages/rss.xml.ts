@@ -4,9 +4,7 @@ import { getCollection } from "astro:content";
 import { SITE } from "../consts";
 
 export async function GET(context: APIContext) {
-  const posts = (await getCollection("blog", (p) => !p.data.draft)).sort(
-    (a, b) => +b.data.date - +a.data.date,
-  );
+  const posts = (await getCollection("blog", (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
 
   return rss({
     title: `${SITE.title} — ${SITE.name}`,

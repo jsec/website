@@ -1,21 +1,15 @@
 ---
-import { SITE, NAV } from "../consts";
-import Sidebar from "../components/Sidebar.astro";
-import SearchPalette from "../components/SearchPalette.astro";
+import { SITE } from "../consts";
 import "../styles/global.css";
 
-interface Props { title?: string; description?: string }
+interface Props {
+  title?: string;
+  description?: string;
+}
 const { title, description = SITE.description } = Astro.props;
-const path = Astro.url.pathname;
 const full = `${title ?? SITE.title} — ${SITE.name}`;
-const active = (p: string) => {
-  if (p === "/") {
-    return path === "/";
-  }
-
-  return path.startsWith(p);
-};
 ---
+
 <!doctype html>
 <html lang="en">
   <head>
@@ -24,110 +18,277 @@ const active = (p: string) => {
     <title>{full}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
+    <link rel="preload" href="/fonts/DejaVuSans.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet" />
     <script is:inline>
-      try {
-        const t = localStorage.getItem("theme");
-        if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
-      } catch {}
+      document.documentElement.classList.add("js");
     </script>
   </head>
   <body>
-    <Sidebar path={path} />
-
-    <header class="mobile">
-      <div class="row">
-        <a href="/" class="home">{SITE.name}</a>
-        <button class="grep" data-palette-open aria-label="Search">grep…</button>
-        <button class="theme" data-theme-toggle aria-label="Toggle theme"><span class="theme-name"></span></button>
-      </div>
-      <nav>
-        {NAV.map((item) => (
-          <a href={item.path} class:list={{ on: active(item.path) }}>{item.label}</a>
-        ))}
-      </nav>
+    <header class="panel">
+      <a class="panel-item" href="/#about" style="font-weight: bold">
+        Jarrod Seccombe
+      </a>
+      <a class="panel-item" href="/#work">
+        Work
+      </a>
+      <a class="panel-item" href="/#projects">
+        Projects
+      </a>
+      <span class="panel-rule" aria-hidden="true"></span>
+      <a class="panel-item" href={SITE.github} target="_blank" rel="noopener noreferrer">
+        GitHub
+      </a>
+      <a class="panel-item" href={SITE.linkedin} target="_blank" rel="noopener noreferrer">
+        LinkedIn
+      </a>
+      <a class="panel-item" href={`mailto:${SITE.email}`}>
+        Email
+      </a>
+      <span id="clock" style="margin-left: auto; padding: 0 8px"></span>
     </header>
 
-    <main>
-      <div class="column">
-        <slot />
-      </div>
-      <footer class="mobile">
-        <a href={`mailto:${SITE.email}`}>email</a>
-        <a href={SITE.github} target="_blank" rel="noopener noreferrer">github</a>
-        <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">linkedin</a>
-        <a href="/rss.xml">rss</a>
-      </footer>
+    <main class="desk">
+      <nav class="icons" aria-label="Desktop">
+        {[
+          ["/#work", "Work"],
+          ["/#projects", "Projects"],
+        ].map(([href, label]) => (
+          <a class="icon" href={href}>
+            <svg width="48" height="40" viewBox="0 0 48 40" aria-hidden="true">
+              <path d="M2 6h16l4 4h24v28H2z" fill="#6f98d4" stroke="#2c4f86" />
+              <path d="M2 14h44v24H2z" fill="#9dbde9" stroke="#2c4f86" />
+            </svg>
+            <span>{label}</span>
+          </a>
+        ))}
+        <a class="icon" href="/#about">
+          <svg width="40" height="44" viewBox="0 0 40 44" aria-hidden="true">
+            <path d="M4 2h24l8 8v32H4z" fill="#fff" stroke="#555" />
+            <path d="M28 2v8h8" fill="#ddd" stroke="#555" />
+            <path d="M10 18h20M10 24h20M10 30h14" stroke="#888" stroke-width="2" />
+          </svg>
+          <span>about.txt</span>
+        </a>
+      </nav>
+      <slot />
     </main>
 
-    <SearchPalette />
+    <footer class="panel bottom">
+      <div id="taskbar" style="display: flex; flex-wrap: wrap; gap: 2px"></div>
+      <div class="workspaces" style="margin-left: auto; display: flex; gap: 2px; padding: 4px 0" aria-hidden="true">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </footer>
 
     <script>
-      for (const b of document.querySelectorAll("[data-theme-toggle]")) {
-        b.addEventListener("click", () => {
-          const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-          document.documentElement.dataset.theme = next;
-          try { localStorage.setItem("theme", next); } catch {}
+      const GRAB_MARGIN = 40;
+      const TITLE_BAR_HEIGHT = 24;
+      const CLOCK_INTERVAL = 30_000;
+
+      const appWindows = [...document.querySelectorAll<HTMLElement>(".win")];
+      const taskbar = document.getElementById("taskbar")!;
+      const desk = document.querySelector<HTMLElement>(".desk")!;
+      let topZIndex = 100;
+
+      const windowFor = (hash: string) => appWindows.find((appWindow) => `#${appWindow.id}` === hash);
+      const isClosed = (appWindow: HTMLElement) => appWindow.classList.contains("closed");
+      const isMinimized = (appWindow: HTMLElement) => appWindow.classList.contains("minimized");
+      const isMaximized = (appWindow: HTMLElement) => appWindow.classList.contains("maximized");
+      const isFocused = (appWindow: HTMLElement) => !appWindow.classList.contains("off");
+      const isOpen = (appWindow: HTMLElement) => !isClosed(appWindow) && !isMinimized(appWindow);
+      const isStacked = (appWindow: HTMLElement) => getComputedStyle(appWindow).position !== "absolute";
+
+      const drawTaskbar = () => {
+        taskbar.replaceChildren();
+
+        for (const appWindow of appWindows) {
+          if (isClosed(appWindow)) {
+            continue;
+          }
+
+          const button = document.createElement("button");
+          button.className = "panel-item";
+          button.classList.toggle("on", isFocused(appWindow));
+          button.textContent = appWindow.dataset.title ?? "";
+          button.addEventListener("click", () => {
+            if (isMinimized(appWindow)) {
+              openWindow(appWindow);
+              return;
+            }
+
+            if (isFocused(appWindow)) {
+              minimize(appWindow);
+              return;
+            }
+
+            focus(appWindow);
+          });
+
+          taskbar.append(button);
+        }
+      };
+
+      const focus = (appWindow: HTMLElement) => {
+        for (const other of appWindows) {
+          other.classList.toggle("off", other !== appWindow);
+        }
+
+        topZIndex += 1;
+        appWindow.style.zIndex = String(topZIndex);
+
+        drawTaskbar();
+      };
+
+      const focusTop = () => {
+        const [top] = appWindows
+          .filter(isOpen)
+          .sort((first, second) => Number(second.style.zIndex) - Number(first.style.zIndex));
+
+        if (top) {
+          focus(top);
+        } else {
+          drawTaskbar();
+        }
+      };
+
+      const openWindow = (appWindow: HTMLElement) => {
+        appWindow.classList.remove("closed", "minimized");
+        focus(appWindow);
+      };
+
+      const minimize = (appWindow: HTMLElement) => {
+        appWindow.classList.add("minimized", "off");
+        focusTop();
+      };
+
+      const openFromHash = () => {
+        const appWindow = windowFor(location.hash);
+
+        if (appWindow) {
+          openWindow(appWindow);
+        }
+      };
+
+      for (const appWindow of appWindows) {
+        const titleBar = appWindow.querySelector<HTMLElement>(".titlebar")!;
+
+        appWindow.addEventListener("pointerdown", () => {
+          if (!isFocused(appWindow)) {
+            focus(appWindow);
+          }
+        });
+
+        appWindow.querySelector(".close")!.addEventListener("click", (event) => {
+          event.preventDefault();
+          event.stopPropagation();
+
+          appWindow.classList.add("closed");
+          appWindow.classList.remove("minimized");
+
+          if (location.hash === `#${appWindow.id}`) {
+            history.replaceState(null, "", location.pathname);
+          }
+
+          focusTop();
+        });
+
+        appWindow.querySelector(".minimize")!.addEventListener("click", (event) => {
+          event.stopPropagation();
+          minimize(appWindow);
+        });
+
+        appWindow.querySelector(".maximize")!.addEventListener("click", () => appWindow.classList.toggle("maximized"));
+
+        titleBar.addEventListener("dblclick", (event) => {
+          const isOnButton = Boolean((event.target as Element).closest(".wbtn"));
+
+          if (isOnButton || isStacked(appWindow)) {
+            return;
+          }
+
+          appWindow.classList.toggle("maximized");
+        });
+
+        titleBar.addEventListener("pointerdown", (event) => {
+          const isLeftButton = event.button === 0;
+          const isOnButton = Boolean((event.target as Element).closest(".wbtn"));
+
+          if (!isLeftButton || isOnButton || isStacked(appWindow) || isMaximized(appWindow)) {
+            return;
+          }
+
+          event.preventDefault();
+          titleBar.setPointerCapture(event.pointerId);
+
+          const offsetX = event.clientX - appWindow.offsetLeft;
+          const offsetY = event.clientY - appWindow.offsetTop;
+          const minLeft = GRAB_MARGIN - appWindow.offsetWidth;
+          const maxLeft = desk.clientWidth - GRAB_MARGIN;
+          const maxTop = desk.clientHeight - TITLE_BAR_HEIGHT;
+
+          const move = (moveEvent: PointerEvent) => {
+            const left = Math.min(Math.max(moveEvent.clientX - offsetX, minLeft), maxLeft);
+            const top = Math.min(Math.max(moveEvent.clientY - offsetY, 0), maxTop);
+
+            appWindow.style.left = `${left}px`;
+            appWindow.style.top = `${top}px`;
+          };
+
+          titleBar.addEventListener("pointermove", move);
+          titleBar.addEventListener("pointerup", () => titleBar.removeEventListener("pointermove", move), {
+            once: true,
+          });
         });
       }
+
+      document.addEventListener("click", (event) => {
+        const link = (event.target as Element).closest("a");
+
+        if (!link || link.pathname !== location.pathname) {
+          return;
+        }
+
+        const appWindow = windowFor(link.hash);
+
+        if (appWindow) {
+          openWindow(appWindow);
+        }
+      });
+
+      const startWindow = windowFor(location.hash);
+
+      if (startWindow) {
+        for (const appWindow of appWindows) {
+          appWindow.classList.add("closed");
+        }
+
+        openWindow(startWindow);
+      }
+
+      addEventListener("hashchange", openFromHash);
+      drawTaskbar();
+
+      const clock = document.getElementById("clock")!;
+      const tick = () => {
+        clock.textContent = new Date().toLocaleString("en-US", {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          hour: "numeric",
+          minute: "2-digit",
+        });
+      };
+
+      tick();
+      setInterval(tick, CLOCK_INTERVAL);
     </script>
   </body>
 </html>
-
-<style>
-  body { display: flex; align-items: flex-start; }
-  main { flex: 1 1 520px; min-width: 0; padding: 48px 36px 96px 24px; }
-  .column { max-width: 88ch; display: flex; flex-direction: column; gap: 40px; }
-  .mobile { display: none; }
-
-  @media (max-width: 759px) {
-    body { flex-direction: column; align-items: stretch; }
-    main { padding: 28px 20px 32px; }
-
-    header.mobile {
-      display: flex;
-      flex-direction: column;
-      position: sticky;
-      top: 0;
-      z-index: 10;
-      background: var(--bg);
-      border-bottom: 1px solid var(--rule);
-      padding: 8px 20px 0;
-    }
-    .row { display: flex; align-items: center; gap: 16px; }
-    .home { font-weight: 500; min-height: 44px; display: flex; align-items: center; }
-    .grep {
-      margin-left: auto;
-      height: 32px;
-      display: flex;
-      align-items: center;
-      padding: 0 12px;
-      border: 1px solid var(--rule);
-      color: var(--dim);
-      font-size: 13px;
-    }
-    .theme { min-height: 44px; color: var(--dim); font-size: 13px; }
-    nav { display: flex; gap: 3ch; overflow-x: auto; }
-    nav a { min-height: 44px; display: flex; align-items: center; white-space: nowrap; color: var(--dim); }
-    nav a.on { color: var(--acc); box-shadow: inset 0 -2px 0 var(--acc); }
-
-    footer.mobile {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 4px 3ch;
-      margin-top: 56px;
-      padding-top: 16px;
-      border-top: 1px solid var(--rule);
-      font-size: 13px;
-      color: var(--dim);
-    }
-    footer a { min-height: 44px; display: flex; align-items: center; }
-  }
-</style>

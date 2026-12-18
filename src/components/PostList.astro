@@ -1,0 +1,38 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Window from "./Window.astro";
+import { ymd, readingTime } from "../lib/format";
+
+interface Props {
+  title: string;
+  location: string;
+  posts: CollectionEntry<"blog">[];
+}
+const { title, location, posts } = Astro.props;
+---
+
+<Window
+  id="blog"
+  title={title}
+  x={150}
+  y={30}
+  width={700}
+  menu={["File", "Edit", "View", "Go", "Bookmarks", "Help"]}
+  location={location}
+  status={`${posts.length} items`}
+>
+  <div class="list">
+    <div class="list-row list-head">
+      <span>Name</span>
+      <span>Date</span>
+      <span>Length</span>
+    </div>
+    {posts.map((post) => (
+      <a class="list-row" href={`/blog/${post.id}`}>
+        <span>{post.data.title}</span>
+        <span>{ymd(post.data.date)}</span>
+        <span>{readingTime(post.body ?? "")}</span>
+      </a>
+    ))}
+  </div>
+</Window>

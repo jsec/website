@@ -1,0 +1,141 @@
+---
+import { getCollection, render } from "astro:content";
+import Window from "./Window.astro";
+import { month } from "../lib/format";
+
+const jobEntries = await getCollection("work");
+const projectEntries = await getCollection("projects", (project) => !project.data.draft);
+
+const jobs = await Promise.all(
+  jobEntries
+    .sort((first, second) => +second.data.dateStart - +first.data.dateStart)
+    .map(async (job) => {
+      const rendered = await render(job);
+
+      return { ...job, Content: rendered.Content };
+    }),
+);
+const projects = await Promise.all(
+  projectEntries
+    .sort((first, second) => +second.data.date - +first.data.date)
+    .map(async (project) => {
+      const rendered = await render(project);
+
+      return { ...project, Content: rendered.Content };
+    }),
+);
+const current = jobs.find((job) => job.data.dateEnd === "Now");
+---
+
+<Window
+  id="about"
+  title="about.txt - Text Editor"
+  x={150}
+  y={30}
+  width={470}
+  menu={["File", "Edit", "View", "Search", "Help"]}
+  status="Ln 1, Col 1"
+>
+  <div class="win-body text">
+    <h1>I'll probably suggest deleting something.</h1>
+    <p>The best code is the code you didn't have to write.</p>
+    <p>
+      I'm Jarrod Seccombe. I've been writing software since 2011, front end and back, and these days it's mostly APIs,
+      data pipelines and payment systems.
+    </p>
+    {current && (
+      <p>
+        Right now: {current.data.role} at {current.data.company}.
+      </p>
+    )}
+  </div>
+</Window>
+
+<Window
+  id="work"
+  title="work - File Browser"
+  x={150}
+  y={30}
+  width={700}
+  closed
+  menu={["File", "Edit", "View", "Go", "Bookmarks", "Help"]}
+  location="/home/jarrod/work"
+  status={`${jobs.length} items`}
+>
+  <div class="list">
+    <div class="list-row list-head">
+      <span>Company</span>
+      <span>Role</span>
+      <span>Dates</span>
+    </div>
+    {jobs.map((job) => (
+      <a class="list-row" href={`#job-${job.id}`}>
+        <span>{job.data.company}</span>
+        <span>{job.data.role}</span>
+        <span>
+          {month(job.data.dateStart)} – {month(job.data.dateEnd)}
+        </span>
+      </a>
+    ))}
+  </div>
+</Window>
+
+<Window
+  id="projects"
+  title="projects - File Browser"
+  x={150}
+  y={30}
+  width={420}
+  closed
+  location="/home/jarrod/projects"
+  status={`${projects.length} items`}
+>
+  <div class="win-body text" style="gap: 14px">
+    {projects.map((project) => (
+      <div>
+        <a href={`#project-${project.id}`} style="font-weight: bold">
+          {project.data.title}
+        </a>
+        <div>{project.data.summary}</div>
+      </div>
+    ))}
+  </div>
+</Window>
+
+{jobs.map(({ Content, ...job }) => (
+  <Window id={`job-${job.id}`} title={`${job.data.company} - Text Editor`} x={300} y={70} width={580} closed>
+    <div class="win-body text">
+      <h1>
+        {job.data.role}, {job.data.company}
+      </h1>
+      <p class="muted">
+        {month(job.data.dateStart)} – {month(job.data.dateEnd)}
+      </p>
+      <Content />
+      <p class="muted">{job.data.stack.join(", ")}</p>
+    </div>
+  </Window>
+))}
+
+{projects.map(({ Content, ...project }) => (
+  <Window
+    id={`project-${project.id}`}
+    title={`README - ${project.data.title}`}
+    x={260}
+    y={80}
+    width={600}
+    closed
+    menu={["File", "Edit", "View", "Search", "Help"]}
+    status={`${month(project.data.date)} · ${project.data.status}`}
+  >
+    <div class="win-body text">
+      <h1>{project.data.title}</h1>
+      <Content />
+      <p>
+        {project.data.repo && <a href={project.data.repo}>Source</a>}
+        {project.data.repo && project.data.demo && " · "}
+        {project.data.demo && <a href={project.data.demo}>Live site</a>}
+      </p>
+    </div>
+  </Window>
+))}
