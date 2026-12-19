@@ -29,10 +29,10 @@ const { title, summary, date, tags } = entry.data;
           <>
             {" "}
             ·{" "}
-            {tags.map((t, i) => (
+            {tags.map((tag, index) => (
               <>
-                {i > 0 && ", "}
-                <a href={`/blog/tag/${t}`}>{t}</a>
+                {index > 0 && ", "}
+                <a href={`/blog/tag/${tag}`}>{tag}</a>
               </>
             ))}
           </>

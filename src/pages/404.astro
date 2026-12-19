@@ -18,15 +18,12 @@ import Window from "../components/Window.astro";
       </div>
     </div>
     <div style="display: flex; justify-content: flex-end; padding: 12px">
-      <a
-        href="/"
-        style="min-height: 30px; padding: 0 16px; border: 1px solid var(--border); border-radius: 3px; background: linear-gradient(#fdfcfb, #e4dfd8); color: var(--text); text-decoration: none; display: inline-flex; align-items: center"
-      >
+      <a class="button" href="/" style="color: var(--text); text-decoration: none">
         Go to the desktop
       </a>
     </div>
   </Window>
   <script is:inline>
-    for (const el of document.querySelectorAll("[data-path]")) el.textContent = location.pathname;
+    document.querySelector("[data-path]").textContent = location.pathname;
   </script>
 </Shell>

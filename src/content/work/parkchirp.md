@@ -1,6 +1,6 @@
 ---
 company: "ParkChirp"
-role: "Senior Software Developer"
+role: "Senior Software Engineer"
 dateStart: "08/26/2024"
 dateEnd: "06/30/2026"
 stack: ["TypeScript", "Python", "Serverless Framework", "Apollo GraphQL", "Terraform", "Next.js", "AWS Redshift", "Lambda", "MySQL", "SQS", "AWS Glue", "Apache Spark", "WordPress"]

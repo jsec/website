@@ -14,6 +14,12 @@ export const getJobs = async () => {
   );
 };
 
+export const getPosts = async () => {
+  const posts = await getCollection("blog", (post) => !post.data.draft);
+
+  return posts.sort((first, second) => +second.data.date - +first.data.date);
+};
+
 export const getProjects = async () => {
   const projects = await getCollection("projects", (project) => !project.data.draft);
 

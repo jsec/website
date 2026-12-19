@@ -1,6 +1,6 @@
 ---
 company: "eFlex Systems"
-role: "Senior Software Developer"
+role: "Senior Software Engineer"
 dateStart: "12/18/2012"
 dateEnd: "10/01/2016"
 stack: ["CoffeeScript", "Ember.js", "Koa.js", "MongoDB", "Redis", "C++"]

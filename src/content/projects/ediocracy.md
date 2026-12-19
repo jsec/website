@@ -3,7 +3,6 @@ title: "ediocracy"
 summary: "An X12 parser and guide for healthcare eligibility responses"
 date: "2026-09-20"
 status: "active"
-featured: true
 repo: "https://github.com/jsec/ediocracy"
 site: "https://ediocracy.jsec.app"
 facts:

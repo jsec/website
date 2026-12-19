@@ -1,9 +1,9 @@
 ---
-import { getCollection } from "astro:content";
 import Shell from "../../layouts/Shell.astro";
 import PostList from "../../components/PostList.astro";
+import { getPosts } from "../../lib/entries";
 
-const posts = (await getCollection("blog", (p) => !p.data.draft)).sort((a, b) => +b.data.date - +a.data.date);
+const posts = await getPosts();
 ---
 
 <Shell title="Blog">

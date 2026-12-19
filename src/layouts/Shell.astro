@@ -76,6 +76,18 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
           </svg>
           <span>about.txt</span>
         </a>
+        <a class="icon" href="/resume.pdf" target="_blank">
+          <svg width="40" height="44" viewBox="0 0 40 44" aria-hidden="true">
+            <path d="M4 2h24l8 8v32H4z" fill="#fff" stroke="#555" />
+            <path d="M28 2v8h8" fill="#ddd" stroke="#555" />
+            <path d="M10 16h20M10 21h14" stroke="#888" stroke-width="2" />
+            <path d="M4 27h32v11H4z" fill="#c4302b" stroke="#7d1a16" />
+            <text x="20" y="36" fill="#fff" font-size="9" font-weight="700" text-anchor="middle">
+              PDF
+            </text>
+          </svg>
+          <span>resume.pdf</span>
+        </a>
       </nav>
       <slot />
     </main>
@@ -242,7 +254,7 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
         appWindow.querySelector(".maximize")!.addEventListener("click", () => appWindow.classList.toggle("maximized"));
 
         titleBar.addEventListener("dblclick", (event) => {
-          const isOnButton = Boolean((event.target as Element).closest(".wbtn"));
+          const isOnButton = event.target instanceof Element && event.target.closest(".wbtn");
 
           if (isOnButton || isStacked(appWindow)) {
             return;
@@ -253,7 +265,7 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
 
         titleBar.addEventListener("pointerdown", (event) => {
           const isLeftButton = event.button === 0;
-          const isOnButton = Boolean((event.target as Element).closest(".wbtn"));
+          const isOnButton = event.target instanceof Element && event.target.closest(".wbtn");
 
           if (!isLeftButton || isOnButton || isStacked(appWindow) || isMaximized(appWindow)) {
             return;
@@ -294,7 +306,11 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
       });
 
       document.addEventListener("click", (event) => {
-        const link = (event.target as Element).closest("a");
+        if (!(event.target instanceof Element)) {
+          return;
+        }
+
+        const link = event.target.closest("a");
 
         if (!link || link.pathname !== location.pathname) {
           return;

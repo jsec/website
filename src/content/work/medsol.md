@@ -1,6 +1,6 @@
 ---
 company: "Medical Solutions"
-role: "Senior Node Developer"
+role: "Senior Node.js Engineer"
 dateStart: "01/08/2024"
 dateEnd: "8/16/2024"
 stack: ["JavaScript", "React", "Microsoft SQL Server", "Azure", "Feathers.js"]

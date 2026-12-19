@@ -1,6 +1,6 @@
 ---
-company: "Ancor Automotive"
-role: "Software Developer"
+company: "Ancor Information Management"
+role: "Software Engineer"
 dateStart: "10/30/2016"
 dateEnd: "06/03/2017"
 stack: ["ASP.NET", "C#", "JavaScript"]

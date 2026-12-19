@@ -2,7 +2,7 @@
 company: "Visiontree"
 role: "Senior Backend Engineer"
 dateStart: "5/21/2023"
-dateEnd: "12/01/2023"
+dateEnd: "11/30/2023"
 stack: ["TypeScript", "React", "AWS CDK", "AWS Lambda", "Postgres"]
 ---
 
