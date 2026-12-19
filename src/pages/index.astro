@@ -1,8 +1,10 @@
 ---
 import Shell from "../layouts/Shell.astro";
+import Boot from "../components/Boot.astro";
 import DesktopWindows from "../components/DesktopWindows.astro";
 ---
 
 <Shell>
+  <Boot slot="boot" />
   <DesktopWindows />
 </Shell>

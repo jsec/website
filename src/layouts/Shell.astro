@@ -29,6 +29,7 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
     </script>
   </head>
   <body>
+    <slot name="boot" />
     <header class="panel">
       <a class="panel-item" href="/#about" style="font-weight: bold">
         Jarrod Seccombe
