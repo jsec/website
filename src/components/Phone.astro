@@ -1,0 +1,650 @@
+---
+import About from "./About.astro";
+import PhoneScreen from "./PhoneScreen.astro";
+import { SITE } from "../consts";
+import { getJobs, getProjects } from "../lib/entries";
+import { month } from "../lib/format";
+
+const jobs = await getJobs();
+const projects = await getProjects();
+---
+
+<main class="phone">
+  <div class="phone-status" aria-hidden="true">
+    <span>
+      <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor">
+        <path d="M0 8h2v3H0zM3 6h2v5H3zM6 4h2v7H6zM9 2h2v9H9zM12 0h2v11h-2z"></path>
+      </svg>
+      {SITE.name}
+    </span>
+    <span data-clock="status"></span>
+    <svg width="24" height="11" viewBox="0 0 24 11">
+      <path d="M.5 .5h20v10H.5zM21 3.5h2.5v4H21" fill="none" stroke="currentColor"></path>
+      <path d="M2 2h14v7H2z" fill="#6fce3c"></path>
+    </svg>
+  </div>
+
+  <section class="screen lock" data-screen="lock" data-depth="0" aria-label="Lock screen" tabindex="-1" hidden>
+    <div class="lock-clock">
+      <div data-clock="time"></div>
+      <div data-clock="date"></div>
+    </div>
+    <div class="lock-slider">
+      <div class="track">
+        <span aria-hidden="true">slide to unlock</span>
+        <button id="unlock" type="button" aria-label="Unlock">
+          <svg width="28" height="22" viewBox="0 0 28 22" aria-hidden="true">
+            <path d="M0 7h15V0l13 11-13 11v-7H0z" fill="#8c8c8c"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen home" data-screen="home" data-depth="0" aria-label="Home screen" tabindex="-1" hidden>
+    <nav class="apps" aria-label="Apps">
+      <a href="#about">
+        <svg viewBox="0 0 60 60" aria-hidden="true">
+          <path d="M0 0h60v60H0z" fill="#fbf3a4"></path>
+          <path d="M0 0h60v14H0z" fill="#7a4a22"></path>
+          <path d="M0 25h60M0 36h60M0 47h60" stroke="#b9b27a" stroke-width="1.5"></path>
+          <path d="M10 14v46" stroke="#d98a7a"></path>
+        </svg>
+        About
+      </a>
+      <a href="#work">
+        <svg viewBox="0 0 60 60" aria-hidden="true">
+          <path d="M0 0h60v60H0z" fill="#3d6fb5"></path>
+          <path d="M23 21v-6h14v6" fill="none" stroke="#3a220f" stroke-width="4"></path>
+          <rect x="10" y="20" width="40" height="28" rx="4" fill="#a8713c" stroke="#3a220f"></rect>
+          <path d="M10 33h40" stroke="#3a220f" stroke-width="2"></path>
+          <path d="M26 30h8v7h-8z" fill="#f0cf6a" stroke="#3a220f"></path>
+        </svg>
+        Work
+      </a>
+      <a href="#projects">
+        <svg viewBox="0 0 60 60" aria-hidden="true">
+          <path d="M0 0h60v60H0z" fill="#70767f"></path>
+          <circle
+            cx="30"
+            cy="31"
+            r="17"
+            fill="none"
+            stroke="#e8ebef"
+            stroke-width="7"
+            stroke-dasharray="7.1 6.25"
+          ></circle>
+          <circle cx="30" cy="31" r="11" fill="none" stroke="#e8ebef" stroke-width="7"></circle>
+        </svg>
+        Projects
+      </a>
+    </nav>
+    <nav class="apps dock" aria-label="Contact">
+      <a href={`mailto:${SITE.email}`}>
+        <svg viewBox="0 0 60 60" aria-hidden="true">
+          <path d="M0 0h60v60H0z" fill="#2f8be6"></path>
+          <path d="M9 18h42v27H9z" fill="#fff" stroke="#8fa3b8"></path>
+          <path d="M9 45l16-15M51 45L35 30M9 18l21 17 21-17" fill="none" stroke="#8fa3b8" stroke-width="2"></path>
+        </svg>
+        Email
+      </a>
+      <a href={SITE.github} target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 60 60" aria-hidden="true">
+          <path d="M0 0h60v60H0z" fill="#33373d"></path>
+          <path d="M21 20L10 31l11 11M39 20l11 11-11 11M33 17l-6 28" fill="none" stroke="#fff" stroke-width="4"></path>
+        </svg>
+        GitHub
+      </a>
+      <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 60 60" aria-hidden="true">
+          <path d="M0 0h60v60H0z" fill="#e8922e"></path>
+          <circle cx="30" cy="23" r="9" fill="#fff"></circle>
+          <path d="M12 50c0-22 36-22 36 0z" fill="#fff"></path>
+        </svg>
+        LinkedIn
+      </a>
+    </nav>
+  </section>
+
+  <PhoneScreen name="about" title="About">
+    <div class="note">
+      <About jobs={jobs} />
+    </div>
+  </PhoneScreen>
+
+  <PhoneScreen name="work" title="Work">
+    <div class="group">
+      {jobs.map((job) => (
+        <a class="row link" href={`#job-${job.id}`}>
+          <span>
+            <b>{job.data.company}</b>
+            <small>{job.data.role}</small>
+            <small>
+              {month(job.data.dateStart)} – {month(job.data.dateEnd)}
+            </small>
+          </span>
+        </a>
+      ))}
+    </div>
+  </PhoneScreen>
+
+  <PhoneScreen name="projects" title="Projects">
+    <div class="group">
+      {projects.map((project) => (
+        <a class="row link" href={`#project-${project.id}`}>
+          <span>
+            <b>{project.data.title}</b>
+            <small>{project.data.summary}</small>
+          </span>
+        </a>
+      ))}
+    </div>
+  </PhoneScreen>
+
+  {jobs.map((job) => (
+    <PhoneScreen name={`job-${job.id}`} title={job.data.company} back={{ label: "Work", href: "#work" }}>
+      <div class="group">
+        <div class="row">
+          <b>Role</b>
+          <span class="value">{job.data.role}</span>
+        </div>
+        <div class="row">
+          <b>Dates</b>
+          <span class="value">
+            {month(job.data.dateStart)} – {month(job.data.dateEnd)}
+          </span>
+        </div>
+      </div>
+      <div class="group text">
+        <job.Content />
+      </div>
+      {job.data.stack.length > 0 && (
+        <>
+          <h2>Built with</h2>
+          <div class="group text">{job.data.stack.join(", ")}</div>
+        </>
+      )}
+    </PhoneScreen>
+  ))}
+
+  {projects.map((project) => (
+    <PhoneScreen
+      name={`project-${project.id}`}
+      title={project.data.title}
+      back={{ label: "Projects", href: "#projects" }}
+    >
+      <div class="group text">{project.body ? <project.Content /> : <p>{project.data.summary}</p>}</div>
+      <div class="group">
+        {Object.entries(project.data.facts).map(([label, value]) => (
+          <div class="row">
+            <b>{label}</b>
+            <span class="value">{value}</span>
+          </div>
+        ))}
+        <div class="row">
+          <b>Status</b>
+          <span class="value">{project.data.status}</span>
+        </div>
+      </div>
+      {(project.data.site || project.data.repo) && (
+        <div class="group">
+          {project.data.site && (
+            <a class="row link" href={project.data.site} target="_blank" rel="noopener noreferrer">
+              <b>Live site</b>
+            </a>
+          )}
+          {project.data.repo && (
+            <a class="row link" href={project.data.repo} target="_blank" rel="noopener noreferrer">
+              <b>Source</b>
+            </a>
+          )}
+        </div>
+      )}
+    </PhoneScreen>
+  ))}
+</main>
+
+<script>
+  const TAP_DISTANCE = 5;
+  const CLOCK_INTERVAL = 10_000;
+
+  const phone = document.querySelector<HTMLElement>(".phone")!;
+  const screens = [...phone.querySelectorAll<HTMLElement>("[data-screen]")];
+  const home = phone.querySelector<HTMLElement>(".home")!;
+  const unlockButton = document.querySelector<HTMLButtonElement>("#unlock")!;
+
+  const show = (name: string) => {
+    const current = screens.find((screen) => !screen.hidden);
+    const next = screens.find((screen) => screen.dataset.screen === name) ?? home;
+
+    for (const screen of screens) {
+      screen.hidden = screen !== next;
+    }
+
+    if (current) {
+      phone.dataset.direction = Number(next.dataset.depth) > Number(current.dataset.depth) ? "forward" : "back";
+      next.focus({ preventScroll: true });
+      phone.scrollIntoView();
+    }
+  };
+
+  const unlock = () => {
+    sessionStorage.setItem("unlocked", "1");
+    show("home");
+  };
+
+  addEventListener("hashchange", () => show(location.hash.slice(1)));
+
+  const isUnlocked = location.hash || sessionStorage.getItem("unlocked");
+  show(isUnlocked ? location.hash.slice(1) : "lock");
+
+  let startX = 0;
+  let distance = 0;
+
+  unlockButton.addEventListener("pointerdown", (event) => {
+    startX = event.clientX;
+    distance = 0;
+    unlockButton.setPointerCapture(event.pointerId);
+  });
+
+  unlockButton.addEventListener("pointermove", (event) => {
+    if (!unlockButton.hasPointerCapture(event.pointerId)) {
+      return;
+    }
+
+    const end = unlockButton.parentElement!.clientWidth - unlockButton.offsetWidth;
+
+    distance = Math.min(Math.max(event.clientX - startX, 0), end);
+    unlockButton.style.translate = `${distance}px`;
+
+    if (distance === end) {
+      unlock();
+    }
+  });
+
+  unlockButton.addEventListener("lostpointercapture", () => {
+    unlockButton.style.translate = "";
+  });
+
+  // A keyboard or screen reader click has a detail of 0.
+  unlockButton.addEventListener("click", (event) => {
+    if (event.detail === 0 || distance < TAP_DISTANCE) {
+      unlock();
+    }
+  });
+
+  const tick = () => {
+    const now = new Date();
+    const time = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+
+    phone.querySelector("[data-clock=status]")!.textContent = time;
+    phone.querySelector("[data-clock=time]")!.textContent = time.split(/\s/)[0];
+    phone.querySelector("[data-clock=date]")!.textContent = now.toLocaleDateString("en-US", {
+      weekday: "long",
+      month: "long",
+      day: "numeric",
+    });
+  };
+
+  tick();
+  setInterval(tick, CLOCK_INTERVAL);
+</script>
+
+<style is:global>
+  .phone {
+    display: none;
+  }
+
+  /* Without JavaScript, small screens get the stacked windows from global.css. */
+  @media (max-width: 900px) {
+    .js body:has(> .phone) {
+      background: #000;
+    }
+    .js .phone ~ * {
+      display: none;
+    }
+    .js .phone {
+      display: flex;
+    }
+  }
+
+  .phone {
+    flex-direction: column;
+    min-height: 100dvh;
+    overflow-x: clip;
+    background: #000;
+    color: #000;
+    font:
+      17px/1.35 "Helvetica Neue",
+      Helvetica,
+      Arial,
+      sans-serif;
+    -webkit-tap-highlight-color: transparent;
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+    h1 {
+      margin: 0;
+    }
+
+    .phone-status {
+      flex: none;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      height: 20px;
+      padding: 0 6px;
+      color: #ccc;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .phone-status > :last-child {
+      justify-self: end;
+    }
+
+    .screen {
+      flex: 1;
+      flex-direction: column;
+      outline: none;
+    }
+    .screen:not([hidden]) {
+      display: flex;
+      animation: 0.3s ease-out;
+    }
+    &[data-direction="forward"] .screen[data-depth="1"] {
+      animation-name: phone-zoom-in;
+    }
+    &[data-direction="forward"] .screen[data-depth="2"] {
+      animation-name: phone-from-right;
+    }
+    &[data-direction="back"] .screen[data-depth="1"] {
+      animation-name: phone-from-left;
+    }
+    &[data-direction="back"] .screen[data-depth="0"] {
+      animation-name: phone-zoom-out;
+    }
+
+    .lock {
+      justify-content: space-between;
+      background: var(--wallpaper);
+    }
+    .lock-clock,
+    .lock-slider {
+      background: linear-gradient(rgba(90, 90, 90, 0.75), rgba(20, 20, 20, 0.75) 50%, rgba(0, 0, 0, 0.75) 50%);
+      border-block: 1px solid rgba(255, 255, 255, 0.25);
+    }
+    .lock-clock {
+      padding: 10px 0 14px;
+      color: #fff;
+      text-align: center;
+      text-shadow: 0 -1px 0 #000;
+    }
+    .lock-clock > :first-child {
+      font-size: 64px;
+      font-weight: 200;
+      line-height: 1.1;
+    }
+    .lock-slider {
+      padding: 22px;
+    }
+    .track {
+      position: relative;
+      max-width: 420px;
+      height: 52px;
+      margin: 0 auto;
+      background: linear-gradient(#0a0a0a, #2c2c2c);
+      border-radius: 12px;
+      box-shadow: 0 0 0 1px #555;
+    }
+    .track span {
+      position: absolute;
+      inset: 0 0 0 70px;
+      font-size: 23px;
+      line-height: 52px;
+      text-align: center;
+      color: transparent;
+      background: linear-gradient(100deg, #888 40%, #fff 50%, #888 60%) 100% 0 / 300% 100%;
+      background-clip: text;
+      animation: phone-shimmer 3s linear infinite;
+    }
+    #unlock {
+      position: absolute;
+      top: 2px;
+      left: 0;
+      display: grid;
+      place-items: center;
+      width: 70px;
+      height: 48px;
+      border: 2px solid #222;
+      border-radius: 12px;
+      background: linear-gradient(#fff, #d8d8d8 50%, #bbb 50%, #ddd);
+      cursor: pointer;
+      touch-action: none;
+    }
+
+    .home {
+      justify-content: space-between;
+    }
+    .apps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px 4px;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px 10px;
+    }
+    .apps a {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .apps svg {
+      width: 60px;
+      height: 60px;
+      border-radius: 11px;
+    }
+    /* The curved highlight on the top half of each icon. */
+    .apps a::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: calc(50% - 30px);
+      width: 60px;
+      height: 60px;
+      border-radius: 11px;
+      background: radial-gradient(
+        90px 62px at 50% -32px,
+        rgba(255, 255, 255, 0.65),
+        rgba(255, 255, 255, 0.2) 98%,
+        transparent
+      );
+    }
+    .apps a:active::after {
+      background: rgba(0, 0, 0, 0.5);
+    }
+    .dock {
+      grid-template-columns: repeat(3, 1fr);
+      max-width: none;
+      padding-inline: max(10px, 50% - 230px);
+      background: linear-gradient(#3a3a3a, #6a6a6a 45%, #4a4a4a 45%, #2a2a2a);
+    }
+
+    .app {
+      padding-bottom: 20px;
+      background: repeating-linear-gradient(to right, #c5ccd4 0 5px, #cbd2d8 5px 7px);
+    }
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      flex: none;
+      display: grid;
+      grid-template-columns: minmax(84px, 1fr) minmax(0, auto) minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 8px;
+      background: linear-gradient(#b0bccd, #889bb3 50%, #8195af 50%, #6d84a2);
+      border-bottom: 1px solid #2d3642;
+      color: #fff;
+      text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.6);
+    }
+    .navbar h1 {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 20px;
+    }
+    .navbar .back {
+      position: relative;
+      justify-self: start;
+      padding: 0 10px 0 18px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 44px;
+    }
+    .back::before {
+      content: "";
+      position: absolute;
+      inset: 7px 0;
+      z-index: -1;
+      background: linear-gradient(#7d93b0, #5877a0 50%, #486a9a 50%, #4a6c9b);
+      clip-path: polygon(12px 0, 100% 0, 100% 100%, 12px 100%, 0 50%);
+      border-radius: 5px;
+    }
+    .back:active::before {
+      filter: brightness(0.7);
+    }
+
+    .app h2 {
+      margin: 18px 20px -10px;
+      color: #4c566c;
+      font-size: 17px;
+      text-shadow: 0 1px 0 #fff;
+    }
+    .group {
+      width: calc(100% - 20px);
+      max-width: 600px;
+      margin: 18px auto 0;
+      background: #fff;
+      border: 1px solid #a9adb2;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+      padding: 8px 12px;
+    }
+    .row + .row {
+      border-top: 1px solid #a9adb2;
+    }
+    .row small {
+      display: block;
+      color: #666;
+      font-size: 14px;
+    }
+    .value {
+      color: #385487;
+      text-align: right;
+    }
+    .row.link::after {
+      content: "";
+      flex: none;
+      width: 9px;
+      height: 9px;
+      margin-right: 3px;
+      border: solid #808080;
+      border-width: 3px 3px 0 0;
+      rotate: 45deg;
+    }
+    .row.link:active {
+      background: linear-gradient(#058cf5, #015de6);
+      color: #fff;
+    }
+    .row.link:active small {
+      color: #fff;
+    }
+    .text {
+      padding: 12px;
+      font-size: 16px;
+      line-height: inherit;
+    }
+    .text h4 {
+      font-size: inherit;
+    }
+    .text a {
+      color: var(--link);
+      text-decoration: underline;
+    }
+
+    [data-screen="about"] {
+      padding: 0;
+      background: #fbf3a4;
+    }
+    [data-screen="about"] .navbar {
+      background: linear-gradient(#a5795a, #7d4e2d 50%, #6f4122 50%, #5f3418);
+    }
+    [data-screen="about"] .back::before {
+      background: linear-gradient(#8a5c3c, #5a3014 50%, #4d260d);
+    }
+    .note {
+      --line: 28px;
+      flex: 1;
+      padding: var(--line) 14px var(--line) 44px;
+      background:
+        linear-gradient(#c98a7a 0 0) 34px 0 / 1px 100% no-repeat,
+        repeating-linear-gradient(transparent 0 calc(var(--line) - 1px), #cfc583 calc(var(--line) - 1px) var(--line));
+      font:
+        19px / var(--line) "Marker Felt",
+        "Bradley Hand",
+        "Comic Sans MS",
+        cursive;
+    }
+    .note > * {
+      min-height: var(--line);
+      margin: 0;
+      font: inherit;
+    }
+  }
+
+  @keyframes phone-zoom-in {
+    from {
+      scale: 0.3;
+      opacity: 0;
+    }
+  }
+  @keyframes phone-zoom-out {
+    from {
+      scale: 1.5;
+      opacity: 0;
+    }
+  }
+  @keyframes phone-from-right {
+    from {
+      translate: 100%;
+    }
+  }
+  @keyframes phone-from-left {
+    from {
+      translate: -100%;
+    }
+  }
+  @keyframes phone-shimmer {
+    to {
+      background-position: 0 0;
+    }
+  }
+</style>

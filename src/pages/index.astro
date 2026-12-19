@@ -2,9 +2,11 @@
 import Shell from "../layouts/Shell.astro";
 import Boot from "../components/Boot.astro";
 import DesktopWindows from "../components/DesktopWindows.astro";
+import Phone from "../components/Phone.astro";
 ---
 
 <Shell>
-  <Boot slot="boot" />
+  <Boot slot="fullscreen" />
+  <Phone slot="fullscreen" />
   <DesktopWindows />
 </Shell>

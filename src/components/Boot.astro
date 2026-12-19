@@ -63,8 +63,9 @@ const services = [
   {
     const boot = document.getElementById("boot");
     const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isDesktop = matchMedia("(min-width: 901px)").matches;
 
-    if (!sessionStorage.getItem("booted") && !location.hash && !reducedMotion) {
+    if (isDesktop && !sessionStorage.getItem("booted") && !location.hash && !reducedMotion) {
       sessionStorage.setItem("booted", "1");
       boot.hidden = false;
 
@@ -84,7 +85,7 @@ const services = [
     position: fixed;
     inset: 0;
     z-index: 100000;
-    background: #22508f url("/wallpaper.svg") center / cover no-repeat;
+    background: var(--wallpaper);
     animation: fade-out 0.3s 3.2s forwards;
   }
   .console {
@@ -94,7 +95,7 @@ const services = [
     overflow: hidden;
     background: #000;
     color: #b2b2b2;
-    font-size: min(16px, 3.7vw);
+    font-size: 16px;
     font-family: "DejaVu Sans Mono", "Bitstream Vera Sans Mono", monospace;
     animation: hide 0s 1.8s forwards;
   }
@@ -120,7 +121,7 @@ const services = [
     top: 50%;
     left: 50%;
     translate: -50% -50%;
-    width: min(440px, 100% - 32px);
+    width: 440px;
     background: linear-gradient(#8aa8d6, var(--title-dark));
     border: 1px solid #132f5c;
     box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.45);

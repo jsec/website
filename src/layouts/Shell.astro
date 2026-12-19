@@ -20,7 +20,14 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
     <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
-    <link rel="preload" href="/fonts/DejaVuSans.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      href="/fonts/DejaVuSans.woff2"
+      as="font"
+      type="font/woff2"
+      media="(min-width: 901px)"
+      crossorigin
+    />
     <meta property="og:title" content={full} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
@@ -29,7 +36,7 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
     </script>
   </head>
   <body>
-    <slot name="boot" />
+    <slot name="fullscreen" />
     <header class="panel">
       <a class="panel-item" href="/#about" style="font-weight: bold">
         Jarrod Seccombe

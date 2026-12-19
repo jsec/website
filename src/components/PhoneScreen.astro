@@ -1,0 +1,18 @@
+---
+interface Props {
+  name: string;
+  title: string;
+  back?: { label: string; href: string };
+}
+const { name, title, back } = Astro.props;
+---
+
+<section class="screen app" data-screen={name} data-depth={back ? 2 : 1} aria-label={title} tabindex="-1" hidden>
+  <header class="navbar">
+    <a class="back" href={back?.href ?? "#"}>
+      {back?.label ?? "Home"}
+    </a>
+    <h1>{title}</h1>
+  </header>
+  <slot />
+</section>

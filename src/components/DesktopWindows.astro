@@ -1,31 +1,12 @@
 ---
-import { getCollection, render } from "astro:content";
+import About from "./About.astro";
 import BrowserPage from "./BrowserPage.astro";
 import Window from "./Window.astro";
+import { getJobs, getProjects } from "../lib/entries";
 import { month } from "../lib/format";
 
-const jobEntries = await getCollection("work");
-const projectEntries = await getCollection("projects", (project) => !project.data.draft);
-
-const jobs = await Promise.all(
-  jobEntries
-    .sort((first, second) => +second.data.dateStart - +first.data.dateStart)
-    .map(async (job) => {
-      const rendered = await render(job);
-
-      return { ...job, Content: rendered.Content };
-    }),
-);
-const projects = await Promise.all(
-  projectEntries
-    .sort((first, second) => +second.data.date - +first.data.date)
-    .map(async (project) => {
-      const rendered = await render(project);
-
-      return { ...project, Content: rendered.Content };
-    }),
-);
-const current = jobs.find((job) => job.data.dateEnd === "Now");
+const jobs = await getJobs();
+const projects = await getProjects();
 ---
 
 <Window
@@ -42,21 +23,7 @@ const current = jobs.find((job) => job.data.dateEnd === "Now");
     <span>about.txt</span>
   </div>
   <div class="editor">
-    <h1>
-      I'm Jarrod. I've been programming since '99 (when I was a wee lad), professionally since 2011. Started off as a
-      full stack web guy, and these days it's mostly APIs and data pipelines, with a few payment systems and healthcare
-      integrations mixed in.
-    </h1>
-    <p></p>
-    {current && (
-      <>
-        <p>
-          Right now: {current.data.role} at {current.data.company}.
-        </p>
-        <p></p>
-      </>
-    )}
-    <p>The best code is the code you didn't have to write. I'll probably suggest deleting something.</p>
+    <About jobs={jobs} />
   </div>
 </Window>
 
@@ -138,7 +105,7 @@ const current = jobs.find((job) => job.data.dateEnd === "Now");
     </button>
     <span id="address" class="address"></span>
   </div>
-  {jobs.map(({ Content, ...job }) => (
+  {jobs.map((job) => (
     <article
       id={`job-${job.id}`}
       class="win-body entry browser-page"
@@ -152,7 +119,7 @@ const current = jobs.find((job) => job.data.dateEnd === "Now");
           <br />
           {month(job.data.dateStart)} – {month(job.data.dateEnd)}
         </p>
-        <Content />
+        <job.Content />
         <Fragment slot="sidebar">
           <h2>Built with</h2>
           <ul class="badges">
@@ -166,7 +133,7 @@ const current = jobs.find((job) => job.data.dateEnd === "Now");
       </BrowserPage>
     </article>
   ))}
-  {projects.map(({ Content, ...project }) => (
+  {projects.map((project) => (
     <article
       id={`project-${project.id}`}
       class="win-body entry browser-page"
@@ -175,7 +142,7 @@ const current = jobs.find((job) => job.data.dateEnd === "Now");
     >
       <BrowserPage>
         <h1>{project.data.title}</h1>
-        {project.body ? <Content /> : <p>{project.data.summary}</p>}
+        {project.body ? <project.Content /> : <p>{project.data.summary}</p>}
         <p class="site-links">
           {project.data.site && (
             <a href={project.data.site} target="_blank" rel="noopener noreferrer">

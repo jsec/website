@@ -27,6 +27,7 @@
   --selected: #86abd9;
   --link: #1c4f9c;
   --title-dark: #2c4a75;
+  --wallpaper: #22508f url("/wallpaper.svg") center / cover no-repeat;
   --font: "DejaVu Sans", "Bitstream Vera Sans", Verdana, sans-serif;
   color-scheme: light;
 }
@@ -129,7 +130,7 @@ button {
   flex: 1;
   min-height: 720px;
   overflow: clip;
-  background: #22508f url("/wallpaper.svg") center / cover no-repeat;
+  background: var(--wallpaper);
 }
 .icons {
   position: absolute;
@@ -633,6 +634,7 @@ ul.badges li {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }

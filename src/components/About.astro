@@ -1,0 +1,25 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  jobs: CollectionEntry<"work">[];
+}
+const { jobs } = Astro.props;
+const current = jobs.find((job) => job.data.dateEnd === "Now");
+---
+
+<h1>
+  I'm Jarrod. I've been programming since '99 (when I was a wee lad), professionally since 2011. Started off as a full
+  stack web guy, and these days it's mostly APIs and data pipelines, with a few payment systems and healthcare
+  integrations mixed in.
+</h1>
+<p></p>
+{current && (
+  <>
+    <p>
+      Right now: {current.data.role} at {current.data.company}.
+    </p>
+    <p></p>
+  </>
+)}
+<p>The best code is the code you didn't have to write. I'll probably suggest deleting something.</p>
