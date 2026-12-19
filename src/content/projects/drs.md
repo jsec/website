@@ -7,9 +7,9 @@ featured: true
 repo: "https://github.com/jsec/drs"
 site: "https://drs.jsec.app"
 facts:
-  db: "Postgres"
-  api: "Go"
-  client: "TypeScript"
+  Database: "Postgres"
+  API: "Go"
+  Client: "TypeScript"
 ---
 
 Formula 1 results going back to 1950. I just wanted to build a thing.

@@ -1,0 +1,10 @@
+---
+import { getCollection } from "astro:content";
+
+export async function getStaticPaths() {
+  const jobs = await getCollection("work");
+  return jobs.map((entry) => ({ params: { slug: entry.id } }));
+}
+
+return Astro.redirect(`/#job-${Astro.params.slug}`, 301);
+---

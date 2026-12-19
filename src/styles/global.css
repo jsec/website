@@ -10,6 +10,12 @@
   font-weight: 700;
   font-display: swap;
 }
+@font-face {
+  font-family: "DejaVu Sans Mono";
+  src: url("/fonts/DejaVuSansMono.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
 
 /* Colours from the GTK2 Clearlooks theme. */
 :root {
@@ -174,6 +180,7 @@ button {
 }
 .win > .menubar,
 .win > .location,
+.win > .toolbar,
 .win > .statusbar {
   flex: none;
 }
@@ -183,7 +190,7 @@ button {
 .win.minimized {
   display: none;
 }
-html:not(.js) .win:target {
+html:not(.js) .win:is(:target, :has(:target)) {
   display: flex;
   z-index: 50;
 }
@@ -298,6 +305,69 @@ html:not(.js) .win:target {
   padding: 3px 8px;
   border-top: 1px solid var(--rule);
   color: var(--muted);
+  white-space: pre-wrap;
+}
+
+.tabs {
+  flex: none;
+  padding: 4px 4px 0;
+}
+.tabs span {
+  display: inline-block;
+  padding: 3px 14px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--selected);
+  border-bottom: 0;
+  border-radius: 3px 3px 0 0;
+}
+.editor {
+  --gutter: 36px;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 4px 4px;
+  padding: 4px 0;
+  overflow: auto;
+  font-family: "DejaVu Sans Mono", "Bitstream Vera Sans Mono", monospace;
+  background: linear-gradient(to right, var(--bg) var(--gutter), #fff var(--gutter));
+  border: 1px solid var(--border);
+  counter-reset: line;
+}
+.editor > * {
+  position: relative;
+  min-height: 1lh;
+  margin: 0;
+  padding: 0 8px 0 calc(var(--gutter) + 8px);
+  font-size: 13px;
+  font-weight: 400;
+  counter-increment: line;
+}
+.editor > *::before {
+  content: counter(line) / "";
+  position: absolute;
+  left: 0;
+  width: calc(var(--gutter) - 8px);
+  text-align: right;
+  color: var(--muted);
+}
+
+.button {
+  min-width: 86px;
+  padding: 4px 12px;
+  border: 1px solid #8f8a80;
+  border-radius: 3px;
+  background: linear-gradient(#fdfcfb, #e3ded8);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+}
+.button:hover {
+  background: linear-gradient(#fff, #efebe6);
+}
+.button:disabled {
+  color: #a29d94;
+  background: var(--bg);
+}
+.button:active:enabled {
+  background: #cfc9c1;
 }
 
 .text {
@@ -365,6 +435,145 @@ html:not(.js) .win:target {
   border-bottom: 1px solid #b5afa5;
 }
 
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--rule);
+}
+html:not(.js) .toolbar {
+  display: none;
+}
+.address {
+  flex: 1;
+  min-width: 0;
+  margin-left: 4px;
+  padding: 3px 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: #fff;
+  border: 1px solid var(--border);
+}
+
+.js .entry:not(.selected),
+html:not(.js) .entry:not(:target) {
+  display: none;
+}
+.browser-page {
+  padding: 12px;
+  background: #cfd9e8;
+}
+.site {
+  --site-border: #5d7aa8;
+  max-width: 740px;
+  margin: 0 auto;
+  background: #fff;
+  border: 1px solid var(--site-border);
+  font-size: 12px;
+}
+.site-banner {
+  margin: 0;
+  padding: 18px 20px;
+  background: linear-gradient(var(--title-dark), #6f98d4);
+  color: #fff;
+  font:
+    bold 26px "Trebuchet MS",
+    var(--font);
+  text-shadow: 1px 2px 2px #1b3a6b;
+}
+.site-nav {
+  display: flex;
+  background: linear-gradient(#f6f8fb, #d5dfee);
+  border-block: 1px solid var(--site-border);
+}
+.site-nav a {
+  padding: 4px 16px;
+  border-right: 1px solid #a9bbd6;
+  font-weight: 700;
+  font-size: 11px;
+  text-decoration: none;
+}
+.site-nav a:hover {
+  background: #fff;
+}
+.site-columns {
+  display: grid;
+  grid-template-columns: 1fr 190px;
+  gap: 20px;
+  padding: 18px 16px 20px 20px;
+}
+.site h1 {
+  padding-bottom: 4px;
+  border-bottom: 1px dotted var(--site-border);
+  color: var(--title-dark);
+  font:
+    bold 22px "Trebuchet MS",
+    var(--font);
+}
+.site aside h2 {
+  margin: 0;
+  padding: 3px 8px;
+  background: linear-gradient(#8aa8d6, #5a82c0);
+  border: 1px solid var(--site-border);
+  color: #fff;
+  font-size: 11px;
+}
+.site aside .badges {
+  gap: 4px;
+  margin: 0;
+  padding: 8px;
+  background: #f3f6fa;
+  border: 1px solid var(--site-border);
+  border-top: 0;
+}
+.site-links {
+  display: flex;
+  gap: 16px;
+}
+.site-footer {
+  margin: 0;
+  padding: 6px;
+  background: #e6ecf5;
+  border-top: 1px solid var(--site-border);
+  color: var(--muted);
+  font-size: 10px;
+  text-align: center;
+}
+ul.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+  padding: 0;
+  list-style: none;
+}
+ul.badges li {
+  display: flex;
+  margin: 0;
+  padding: 1px;
+  border: 1px solid #666;
+  font-size: 10px;
+  line-height: 16px;
+  text-transform: uppercase;
+}
+.badges b,
+.badges span {
+  padding: 0 6px;
+  background: #e4dfd8;
+}
+.badges span:only-child {
+  border-left: 6px solid var(--title-dark);
+}
+.badges b {
+  background: var(--title-dark);
+  color: #fff;
+}
+.badges .status b {
+  background: #3f7a2a;
+}
+
 /* Shiki "css-variables" theme for code blocks in posts */
 .astro-code {
   --astro-code-foreground: var(--text);
@@ -395,6 +604,12 @@ html:not(.js) .win:target {
     width: auto !important;
     height: auto !important;
     resize: none;
+  }
+  .site-columns {
+    grid-template-columns: 1fr;
+  }
+  .entry {
+    scroll-margin-top: 130px;
   }
   .minimize,
   .maximize {

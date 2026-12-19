@@ -33,12 +33,6 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
       <a class="panel-item" href="/#about" style="font-weight: bold">
         Jarrod Seccombe
       </a>
-      <a class="panel-item" href="/#work">
-        Work
-      </a>
-      <a class="panel-item" href="/#projects">
-        Projects
-      </a>
       <span class="panel-rule" aria-hidden="true"></span>
       <a class="panel-item" href={SITE.github} target="_blank" rel="noopener noreferrer">
         GitHub
@@ -96,9 +90,14 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
       const appWindows = [...document.querySelectorAll<HTMLElement>(".win")];
       const taskbar = document.getElementById("taskbar")!;
       const desk = document.querySelector<HTMLElement>(".desk")!;
+      const browser = document.getElementById("browser");
+      const back = document.querySelector<HTMLButtonElement>("#back");
+      const forward = document.querySelector<HTMLButtonElement>("#forward");
+      const visited: string[] = [];
+      let position = -1;
       let topZIndex = 100;
 
-      const windowFor = (hash: string) => appWindows.find((appWindow) => `#${appWindow.id}` === hash);
+      const windowFor = (hash: string) => document.getElementById(hash.slice(1))?.closest<HTMLElement>(".win");
       const isClosed = (appWindow: HTMLElement) => appWindow.classList.contains("closed");
       const isMinimized = (appWindow: HTMLElement) => appWindow.classList.contains("minimized");
       const isMaximized = (appWindow: HTMLElement) => appWindow.classList.contains("maximized");
@@ -169,10 +168,37 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
         focusTop();
       };
 
-      const openFromHash = () => {
-        const appWindow = windowFor(location.hash);
+      const showPage = (hash: string) => {
+        const page = document.getElementById(hash.slice(1));
+
+        if (!browser || !back || !forward || !page?.classList.contains("entry")) {
+          return;
+        }
+
+        for (const other of document.querySelectorAll(".entry")) {
+          other.classList.toggle("selected", other === page);
+        }
+
+        if (visited[position] !== hash) {
+          position += 1;
+          visited.splice(position, visited.length, hash);
+        }
+
+        const title = `${page.dataset.title} - Web Browser`;
+
+        browser.dataset.title = title;
+        browser.setAttribute("aria-label", title);
+        browser.querySelector(".titlebar span")!.textContent = title;
+        document.getElementById("address")!.textContent = page.dataset.address ?? "";
+        back.disabled = position === 0;
+        forward.disabled = position === visited.length - 1;
+      };
+
+      const openFromHash = (hash: string) => {
+        const appWindow = windowFor(hash);
 
         if (appWindow) {
+          showPage(hash);
           openWindow(appWindow);
         }
       };
@@ -193,7 +219,7 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
           appWindow.classList.add("closed");
           appWindow.classList.remove("minimized");
 
-          if (location.hash === `#${appWindow.id}`) {
+          if (windowFor(location.hash) === appWindow) {
             history.replaceState(null, "", location.pathname);
           }
 
@@ -249,6 +275,16 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
         });
       }
 
+      back?.addEventListener("click", () => {
+        position -= 1;
+        location.hash = visited[position];
+      });
+
+      forward?.addEventListener("click", () => {
+        position += 1;
+        location.hash = visited[position];
+      });
+
       document.addEventListener("click", (event) => {
         const link = (event.target as Element).closest("a");
 
@@ -256,24 +292,18 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
           return;
         }
 
-        const appWindow = windowFor(link.hash);
-
-        if (appWindow) {
-          openWindow(appWindow);
-        }
+        openFromHash(link.hash);
       });
 
-      const startWindow = windowFor(location.hash);
-
-      if (startWindow) {
+      if (windowFor(location.hash)) {
         for (const appWindow of appWindows) {
           appWindow.classList.add("closed");
         }
 
-        openWindow(startWindow);
+        openFromHash(location.hash);
       }
 
-      addEventListener("hashchange", openFromHash);
+      addEventListener("hashchange", () => openFromHash(location.hash));
       drawTaskbar();
 
       const clock = document.getElementById("clock")!;

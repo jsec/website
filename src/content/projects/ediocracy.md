@@ -7,8 +7,8 @@ featured: true
 repo: "https://github.com/jsec/ediocracy"
 site: "https://ediocracy.jsec.app"
 facts:
-  parser: "TypeScript"
-  guide: "VitePress"
+  Parser: "TypeScript"
+  Guide: "VitePress"
 ---
 
 When a provider asks an insurer whether a patient is covered, the answer comes back as an X12 271, an esoteric message format that every insurer fills in a little differently.

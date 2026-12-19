@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from "astro:content";
+import BrowserPage from "./BrowserPage.astro";
 import Window from "./Window.astro";
 import { month } from "../lib/format";
 
@@ -32,22 +33,30 @@ const current = jobs.find((job) => job.data.dateEnd === "Now");
   title="about.txt - Text Editor"
   x={150}
   y={30}
-  width={470}
+  width={600}
+  height={340}
   menu={["File", "Edit", "View", "Search", "Help"]}
-  status="Ln 1, Col 1"
+  status="Ln 1, Col 1    INS"
 >
-  <div class="win-body text">
-    <h1>I'll probably suggest deleting something.</h1>
-    <p>The best code is the code you didn't have to write.</p>
-    <p>
-      I'm Jarrod Seccombe. I've been writing software since 2011, front end and back, and these days it's mostly APIs,
-      data pipelines and payment systems.
-    </p>
+  <div class="tabs" aria-hidden="true">
+    <span>about.txt</span>
+  </div>
+  <div class="editor">
+    <h1>
+      I'm Jarrod. I've been programming since '99 (when I was a wee lad), professionally since 2011. Started off as a
+      full stack web guy, and these days it's mostly APIs and data pipelines, with a few payment systems and healthcare
+      integrations mixed in.
+    </h1>
+    <p></p>
     {current && (
-      <p>
-        Right now: {current.data.role} at {current.data.company}.
-      </p>
+      <>
+        <p>
+          Right now: {current.data.role} at {current.data.company}.
+        </p>
+        <p></p>
+      </>
     )}
+    <p>The best code is the code you didn't have to write. I'll probably suggest deleting something.</p>
   </div>
 </Window>
 
@@ -109,48 +118,90 @@ const current = jobs.find((job) => job.data.dateEnd === "Now");
   </div>
 </Window>
 
-{jobs.map(({ Content, ...job }) => (
-  <Window id={`job-${job.id}`} title={`${job.data.company} - Text Editor`} x={300} y={70} width={580} closed>
-    <div class="win-body text">
-      <h1>
-        {job.data.role}, {job.data.company}
-      </h1>
-      <p class="muted">
-        {month(job.data.dateStart)} – {month(job.data.dateEnd)}
-      </p>
-      <Content />
-      <p class="muted">{job.data.stack.join(", ")}</p>
-    </div>
-  </Window>
-))}
-
-{projects.map(({ Content, ...project }) => (
-  <Window
-    id={`project-${project.id}`}
-    title={`README - ${project.data.title}`}
-    x={260}
-    y={80}
-    width={600}
-    closed
-    menu={["File", "Edit", "View", "Search", "Help"]}
-    status={`${month(project.data.date)} · ${project.data.status}`}
-  >
-    <div class="win-body text">
-      <h1>{project.data.title}</h1>
-      <Content />
-      <p>
-        {project.data.repo && (
-          <a href={project.data.repo} target="_blank" rel="noopener noreferrer">
-            Source
-          </a>
-        )}
-        {project.data.repo && project.data.site && " · "}
-        {project.data.site && (
-          <a href={project.data.site} target="_blank" rel="noopener noreferrer">
-            Live site
-          </a>
-        )}
-      </p>
-    </div>
-  </Window>
-))}
+<Window
+  id="browser"
+  title="Web Browser"
+  x={190}
+  y={62}
+  width={800}
+  height={640}
+  closed
+  menu={["File", "Edit", "View", "Go", "Bookmarks", "Tools", "Help"]}
+  status="Done"
+>
+  <div class="toolbar">
+    <button id="back" class="button" type="button">
+      ◀ Back
+    </button>
+    <button id="forward" class="button" type="button">
+      Forward ▶
+    </button>
+    <span id="address" class="address"></span>
+  </div>
+  {jobs.map(({ Content, ...job }) => (
+    <article
+      id={`job-${job.id}`}
+      class="win-body entry browser-page"
+      data-title={job.data.company}
+      data-address={new URL(`/work/${job.id}`, Astro.site)}
+    >
+      <BrowserPage>
+        <h1>{job.data.company}</h1>
+        <p>
+          <strong>{job.data.role}</strong>
+          <br />
+          {month(job.data.dateStart)} – {month(job.data.dateEnd)}
+        </p>
+        <Content />
+        <Fragment slot="sidebar">
+          <h2>Built with</h2>
+          <ul class="badges">
+            {job.data.stack.map((name) => (
+              <li>
+                <span>{name}</span>
+              </li>
+            ))}
+          </ul>
+        </Fragment>
+      </BrowserPage>
+    </article>
+  ))}
+  {projects.map(({ Content, ...project }) => (
+    <article
+      id={`project-${project.id}`}
+      class="win-body entry browser-page"
+      data-title={project.data.title}
+      data-address={new URL(`/projects/${project.id}`, Astro.site)}
+    >
+      <BrowserPage>
+        <h1>{project.data.title}</h1>
+        {project.body ? <Content /> : <p>{project.data.summary}</p>}
+        <p class="site-links">
+          {project.data.site && (
+            <a href={project.data.site} target="_blank" rel="noopener noreferrer">
+              Live site
+            </a>
+          )}
+          {project.data.repo && (
+            <a href={project.data.repo} target="_blank" rel="noopener noreferrer">
+              Source
+            </a>
+          )}
+        </p>
+        <Fragment slot="sidebar">
+          <h2>Details</h2>
+          <ul class="badges">
+            {Object.entries(project.data.facts).map(([label, value]) => (
+              <li>
+                <b>{label}</b> <span>{value}</span>
+              </li>
+            ))}
+            <li class="status">
+              <b>Status</b> <span>{project.data.status}</span>
+            </li>
+          </ul>
+        </Fragment>
+      </BrowserPage>
+    </article>
+  ))}
+</Window>

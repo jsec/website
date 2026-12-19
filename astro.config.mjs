@@ -4,7 +4,7 @@ import sitemap from "@astrojs/sitemap";
 
 export default defineConfig({
   site: "https://jsec.online",
-  integrations: [mdx(), sitemap({ filter: (page) => !page.includes("/projects/") })],
+  integrations: [mdx(), sitemap({ filter: (page) => !page.includes("/projects/") && !page.includes("/work/") })],
   markdown: {
     shikiConfig: { theme: "css-variables", wrap: false },
   },
