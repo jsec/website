@@ -1,6 +1,7 @@
 ---
 import About from "./About.astro";
 import BrowserPage from "./BrowserPage.astro";
+import Terminal from "./Terminal.astro";
 import Window from "./Window.astro";
 import { getJobs, getProjects } from "../lib/entries";
 import { month } from "../lib/format";
@@ -172,3 +173,5 @@ const projects = await getProjects();
     </article>
   ))}
 </Window>
+
+<Terminal jobs={jobs} projects={projects} />

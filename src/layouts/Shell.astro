@@ -42,15 +42,69 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
         Jarrod Seccombe
       </a>
       <span class="panel-rule" aria-hidden="true"></span>
-      <a class="panel-item" href={SITE.github} target="_blank" rel="noopener noreferrer">
-        GitHub
-      </a>
-      <a class="panel-item" href={SITE.linkedin} target="_blank" rel="noopener noreferrer">
-        LinkedIn
-      </a>
-      <a class="panel-item" href={`mailto:${SITE.email}`}>
-        Email
-      </a>
+      <button class="panel-item desktop-only" type="button" popovertarget="applications">
+        Applications
+      </button>
+      <nav id="applications" class="menu" aria-label="Applications" popover>
+        <a href="/#work">
+          <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
+            <path d="M2 6h15l4 4h21v27H2z" fill="#6f98d4" stroke="#2c4f86" stroke-width="2" />
+            <path d="M2 14h40v23H2z" fill="#9dbde9" stroke="#2c4f86" stroke-width="2" />
+          </svg>
+          File Browser
+        </a>
+        <a href="/#terminal">
+          <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
+            <path d="M2 3h40v34H2z" fill="#d6d2cb" stroke="#555" stroke-width="2" />
+            <path d="M5 6h34v28H5z" fill="#111" />
+            <path d="M10 12l8 7-8 7M21 27h11" fill="none" stroke="#fff" stroke-width="3" />
+          </svg>
+          Terminal
+        </a>
+        <a href="/#about">
+          <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
+            <path d="M7 2h26v36H7z" fill="#fff" stroke="#555" stroke-width="2" />
+            <path d="M12 11h16M12 18h16M12 25h9" stroke="#888" stroke-width="3" />
+            <path d="M22 33l2-7L37 13l5 5-13 13z" fill="#f0b83c" stroke="#7a5410" stroke-width="2" />
+          </svg>
+          Text Editor
+        </a>
+        <hr />
+        <a id="log-out" href="/">
+          <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
+            <path d="M6 2h22v36H6z" fill="#a8713c" stroke="#5a3616" stroke-width="2" />
+            <path d="M18 17h12v-7l12 10-12 10v-7H18z" fill="#4ca33a" stroke="#235a18" stroke-width="2" />
+          </svg>
+          Log Out
+        </a>
+      </nav>
+      <button class="panel-item" type="button" popovertarget="contact">
+        Contact
+      </button>
+      <nav id="contact" class="menu" aria-label="Contact" popover>
+        <a href={SITE.github} target="_blank" rel="noopener noreferrer">
+          <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
+            <path d="M4 2h36v36H4z" fill="#33373d" />
+            <path d="M16 12l-8 8 8 8M28 12l8 8-8 8M25 9l-6 22" fill="none" stroke="#fff" stroke-width="3" />
+          </svg>
+          GitHub
+        </a>
+        <a href={`mailto:${SITE.email}`}>
+          <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
+            <path d="M2 7h40v26H2z" fill="#fff" stroke="#555" stroke-width="2" />
+            <path d="M2 7l20 15L42 7" fill="none" stroke="#555" stroke-width="2" />
+          </svg>
+          Email
+        </a>
+        <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">
+          <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
+            <path d="M4 2h36v36H4z" fill="#e8922e" />
+            <circle cx="22" cy="14" r="7" fill="#fff" />
+            <path d="M8 35c0-17 28-17 28 0z" fill="#fff" />
+          </svg>
+          LinkedIn
+        </a>
+      </nav>
       <span id="clock" style="margin-left: auto; padding: 0 8px"></span>
     </header>
 
@@ -76,7 +130,7 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
           </svg>
           <span>about.txt</span>
         </a>
-        <a class="icon" href="/resume.pdf" target="_blank">
+        <a class="icon" href="/resume.pdf" target="_blank" data-astro-prefetch="false">
           <svg width="40" height="44" viewBox="0 0 40 44" aria-hidden="true">
             <path d="M4 2h24l8 8v32H4z" fill="#fff" stroke="#555" />
             <path d="M28 2v8h8" fill="#ddd" stroke="#555" />
@@ -181,6 +235,7 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
       const openWindow = (appWindow: HTMLElement) => {
         appWindow.classList.remove("closed", "minimized");
         focus(appWindow);
+        appWindow.querySelector<HTMLInputElement>("[autofocus]")?.focus();
       };
 
       const minimize = (appWindow: HTMLElement) => {
@@ -304,6 +359,12 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
         position += 1;
         location.hash = visited[position];
       });
+
+      for (const menu of document.querySelectorAll<HTMLElement>(".menu")) {
+        menu.addEventListener("click", () => menu.hidePopover());
+      }
+
+      document.getElementById("log-out")!.addEventListener("click", () => sessionStorage.removeItem("booted"));
 
       document.addEventListener("click", (event) => {
         if (!(event.target instanceof Element)) {

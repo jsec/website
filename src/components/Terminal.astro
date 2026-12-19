@@ -1,0 +1,357 @@
+---
+import type { CollectionEntry } from "astro:content";
+import Window from "./Window.astro";
+import { month } from "../lib/format";
+
+interface Props {
+  jobs: CollectionEntry<"work">[];
+  projects: CollectionEntry<"projects">[];
+}
+const { jobs, projects } = Astro.props;
+
+const jobText = ({ data, body }: CollectionEntry<"work">) =>
+  `${data.company}
+${data.role}
+${month(data.dateStart)} – ${month(data.dateEnd)}
+
+${body}
+
+Built with: ${data.stack.join(", ")}`;
+
+const projectText = ({ data, body }: CollectionEntry<"projects">) =>
+  [data.title, data.summary, body, data.site, data.repo].filter(Boolean).join("\n\n");
+---
+
+<Window
+  id="terminal-window"
+  title="jarrod@jsec:~ - Terminal"
+  x={230}
+  y={110}
+  width={680}
+  height={420}
+  closed
+  menu={["File", "Edit", "View", "Terminal", "Tabs", "Help"]}
+>
+  <div hidden>
+    <a data-path="" data-directory href="/#about"></a>
+    <a data-path="about.txt" href="/#about"></a>
+    <a data-path="projects" data-directory href="/#projects"></a>
+    {projects.map((project) => (
+      <a data-path={`projects/${project.id}.md`} href={`#project-${project.id}`} set:text={projectText(project)} />
+    ))}
+    <a
+      data-path="resume.pdf"
+      href="/resume.pdf"
+      target="_blank"
+      set:text={`cat: resume.pdf: That's a PDF. Try "open resume.pdf".`}
+    />
+    <a data-path="work" data-directory href="/#work"></a>
+    {jobs.map((job) => (
+      <a data-path={`work/${job.id}.md`} href={`#job-${job.id}`} set:text={jobText(job)} />
+    ))}
+  </div>
+  <div class="terminal">
+    <div class="output" role="log" set:text={`Type "help" for a list of commands.`} />
+    <form>
+      <label for="terminal"></label>
+      <input
+        id="terminal"
+        aria-label="Command"
+        autocapitalize="off"
+        autocomplete="off"
+        autocorrect="off"
+        spellcheck="false"
+        autofocus
+      />
+    </form>
+  </div>
+</Window>
+
+<script>
+  import { SITE } from "../consts";
+
+  const HELP = `ls [dir]      list files
+cd [dir]      change directory
+cat <file>    print a file
+open <file>   open a file or folder in its own window
+pwd           print the current directory
+whoami        print the current user
+uname         print system information
+date          print the date and time
+clear         clear the screen
+exit          close the terminal
+
+Tab completes names. Up and Down go through earlier commands.`;
+
+  const appWindow = document.querySelector<HTMLElement>("#terminal-window")!;
+  const screen = appWindow.querySelector<HTMLElement>(".terminal")!;
+  const output = appWindow.querySelector<HTMLElement>(".output")!;
+  const form = appWindow.querySelector("form")!;
+  const label = appWindow.querySelector("label")!;
+  const input = appWindow.querySelector("input")!;
+
+  const files = [...appWindow.querySelectorAll<HTMLAnchorElement>("[data-path]")].map((link) => ({
+    link,
+    path: link.dataset.path ?? "",
+    isDirectory: "directory" in link.dataset,
+  }));
+
+  const history: string[] = [];
+  let historyIndex = 0;
+  let directory = "";
+
+  const prompt = () => `[jarrod@jsec ${directory || "~"}]$`;
+
+  const print = (text: string) => {
+    const block = document.createElement("div");
+    block.textContent = text;
+    output.append(block);
+    screen.scrollTop = screen.scrollHeight;
+  };
+
+  const fullPath = (path: string) => {
+    const isAbsolute = path.startsWith("/") || path.startsWith("~");
+    const parts = isAbsolute ? [] : [directory];
+
+    for (const part of path.replace(/^(~|\/home\/jarrod)/, "").split("/")) {
+      if (part === "..") {
+        parts.pop();
+      } else if (part !== ".") {
+        parts.push(part);
+      }
+    }
+
+    return parts.filter(Boolean).join("/");
+  };
+
+  const findFile = (path: string) => {
+    const full = fullPath(path);
+
+    return files.find((file) => file.path === full || file.path === `${full}.md`);
+  };
+
+  const namesIn = (folderPath: string) => {
+    const prefix = folderPath ? `${folderPath}/` : "";
+    const names: string[] = [];
+
+    for (const file of files) {
+      const name = file.path.slice(prefix.length);
+
+      if (file.path.startsWith(prefix) && name && !name.includes("/")) {
+        names.push(file.isDirectory ? `${name}/` : name);
+      }
+    }
+
+    return names;
+  };
+
+  const aboutText = () => {
+    const lines = document.querySelectorAll("#about .editor > *");
+
+    return [...lines].map((line) => line.textContent.trim().replace(/\s+/g, " ")).join("\n");
+  };
+
+  const ls = (path = ".") => {
+    const file = findFile(path);
+
+    if (!file) {
+      return `ls: ${path}: No such file or directory`;
+    }
+
+    if (!file.isDirectory) {
+      return path;
+    }
+
+    return namesIn(file.path).join("  ");
+  };
+
+  const cd = (path = "~") => {
+    const file = findFile(path);
+
+    if (!file) {
+      return `bash: cd: ${path}: No such file or directory`;
+    }
+
+    if (!file.isDirectory) {
+      return `bash: cd: ${path}: Not a directory`;
+    }
+
+    directory = file.path;
+
+    return "";
+  };
+
+  const cat = (path?: string) => {
+    if (!path) {
+      return "usage: cat <file>";
+    }
+
+    const file = findFile(path);
+
+    if (!file) {
+      return `cat: ${path}: No such file or directory`;
+    }
+
+    if (file.isDirectory) {
+      return `cat: ${path}: Is a directory`;
+    }
+
+    if (file.path === "about.txt") {
+      return aboutText();
+    }
+
+    return file.link.textContent;
+  };
+
+  const open = (path?: string) => {
+    if (!path) {
+      return "usage: open <file>";
+    }
+
+    const file = findFile(path);
+
+    if (!file) {
+      return `open: ${path}: No such file or directory`;
+    }
+
+    file.link.click();
+
+    return "";
+  };
+
+  const run = (name: string, path?: string) => {
+    switch (name) {
+      case "help":
+        return HELP;
+      case "ls":
+        return ls(path);
+      case "cd":
+        return cd(path);
+      case "cat":
+        return cat(path);
+      case "open":
+        return open(path);
+      case "pwd":
+        return ["/home/jarrod", directory].filter(Boolean).join("/");
+      case "whoami":
+        return "jarrod";
+      case "uname":
+        return `Linux ${SITE.name} 2.6.11-1.1369_FC4 i686 GNU/Linux`;
+      case "date":
+        return new Date().toString();
+      case "sudo":
+        return "jarrod is not in the sudoers file.  This incident will be reported.";
+      case "rm":
+        return "rm: I only have the one copy.";
+      case "clear":
+        output.replaceChildren();
+        return "";
+      case "exit":
+        appWindow.querySelector<HTMLAnchorElement>(".close")!.click();
+        return "";
+      default:
+        return `bash: ${name}: command not found`;
+    }
+  };
+
+  const complete = () => {
+    const words = input.value.split(" ");
+    const word = words.pop() ?? "";
+    const folderPath = word.slice(0, word.lastIndexOf("/") + 1);
+    const folder = findFile(folderPath);
+
+    if (!folder?.isDirectory) {
+      return;
+    }
+
+    const matches = namesIn(folder.path).filter((name) => `${folderPath}${name}`.startsWith(word));
+
+    if (matches.length === 1) {
+      input.value = [...words, `${folderPath}${matches[0]}`].join(" ");
+    } else if (matches.length > 1) {
+      print(`${prompt()} ${input.value}\n${matches.join("  ")}`);
+    }
+  };
+
+  const showHistory = (index: number) => {
+    historyIndex = Math.min(Math.max(index, 0), history.length);
+    input.value = history[historyIndex] ?? "";
+  };
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const line = input.value.trim();
+    const [name, ...args] = line.split(/\s+/);
+    const path = args.find((arg) => !arg.startsWith("-"));
+
+    print(`${prompt()} ${line}`);
+    input.value = "";
+
+    if (name) {
+      history.push(line);
+      historyIndex = history.length;
+
+      const result = run(name, path);
+
+      if (result) {
+        print(result);
+      }
+    }
+
+    label.textContent = prompt();
+  });
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      showHistory(historyIndex - 1);
+    } else if (event.key === "ArrowDown") {
+      event.preventDefault();
+      showHistory(historyIndex + 1);
+    } else if (event.key === "Tab" && !event.shiftKey && input.value) {
+      // With nothing typed, Tab still moves to the next control, so keyboard users can leave the terminal.
+      event.preventDefault();
+      complete();
+    }
+  });
+
+  // Clicking anywhere in the terminal puts the cursor in the input, unless the click ended a text selection.
+  screen.addEventListener("click", () => {
+    if (getSelection()?.isCollapsed) {
+      input.focus();
+    }
+  });
+
+  label.textContent = prompt();
+</script>
+
+<style>
+  .terminal {
+    flex: 1 1 auto;
+    padding: 6px 8px;
+    overflow: auto;
+    background: #000;
+    color: #d0d0d0;
+    font-family: var(--mono);
+    cursor: text;
+  }
+  .output {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  form {
+    display: flex;
+    gap: 1ch;
+  }
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+</style>

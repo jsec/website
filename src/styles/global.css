@@ -29,6 +29,7 @@
   --title-dark: #2c4a75;
   --wallpaper: #22508f url("/wallpaper.svg") center / cover no-repeat;
   --font: "DejaVu Sans", "Bitstream Vera Sans", Verdana, sans-serif;
+  --mono: "DejaVu Sans Mono", "Bitstream Vera Sans Mono", monospace;
   color-scheme: light;
 }
 
@@ -91,7 +92,7 @@ button {
   text-decoration: none;
   cursor: pointer;
 }
-.panel-item:hover {
+.panel-item:is(:hover, :has(+ :popover-open)) {
   border-color: #8a9cb8;
   background: #cfdcef;
   color: var(--text);
@@ -104,6 +105,54 @@ button {
   min-width: 150px;
   text-align: left;
   border-color: var(--border);
+}
+[popovertarget="applications"] {
+  anchor-name: --applications;
+}
+[popovertarget="contact"] {
+  anchor-name: --contact;
+}
+.menu {
+  position: absolute;
+  /* Browsers without anchor() use the fixed position here and in the rules for each menu. */
+  inset: 26px auto auto;
+  top: anchor(bottom);
+  min-width: 180px;
+  margin: 0;
+  padding: 2px;
+  background: var(--bg);
+  border: 1px solid #8f8a80;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.35);
+}
+#applications {
+  position-anchor: --applications;
+  left: 162px;
+  left: anchor(left);
+}
+#contact {
+  position-anchor: --contact;
+  left: 261px;
+  left: anchor(left);
+}
+.menu a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+.menu hr {
+  margin: 2px 4px;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+.menu a:is(:hover, :focus-visible) {
+  background: var(--selected);
+  color: #000;
+}
+html:not(.js) .desktop-only {
+  display: none;
 }
 .workspaces span {
   width: 22px;
@@ -329,7 +378,7 @@ html:not(.js) .win:is(:target, :has(:target)) {
   margin: 0 4px 4px;
   padding: 4px 0;
   overflow: auto;
-  font-family: "DejaVu Sans Mono", "Bitstream Vera Sans Mono", monospace;
+  font-family: var(--mono);
   background: linear-gradient(to right, var(--bg) var(--gutter), #fff var(--gutter));
   border: 1px solid var(--border);
   counter-reset: line;
@@ -597,6 +646,9 @@ ul.badges li {
     flex-direction: row;
     flex-wrap: wrap;
     padding: 0 8px;
+  }
+  .desktop-only {
+    display: none;
   }
   .win {
     position: static;
