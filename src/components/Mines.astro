@@ -1,0 +1,235 @@
+---
+import Window from "./Window.astro";
+---
+
+<Window id="mines" title="Mines" x={420} y={90} width={280} closed menu={["Game", "Settings", "Help"]}>
+  <div class="controls">
+    <button class="button face" type="button" aria-label="New game"></button>
+    <span role="status"></span>
+  </div>
+  <div class="board"></div>
+  <div class="statusbar"></div>
+</Window>
+
+<script>
+  const SIZE = 8;
+  const MINE_COUNT = 10;
+  const SECOND = 1000;
+
+  const board = document.querySelector<HTMLElement>("#mines .board")!;
+  const face = document.querySelector<HTMLButtonElement>("#mines .face")!;
+  const message = document.querySelector<HTMLElement>("#mines [role=status]")!;
+  const statusBar = document.querySelector<HTMLElement>("#mines .statusbar")!;
+
+  const cells = Array.from({ length: SIZE * SIZE }, (_, index) => ({
+    button: document.createElement("button"),
+    row: Math.floor(index / SIZE),
+    column: index % SIZE,
+    isMine: false,
+    isRevealed: false,
+    isFlagged: false,
+  }));
+
+  type Cell = (typeof cells)[number];
+
+  let isOver = false;
+  let startedAt = 0;
+  let timer = 0;
+
+  const positionOf = (cell: Cell) => `Row ${cell.row + 1}, column ${cell.column + 1}`;
+
+  const cellsAround = (cell: Cell) =>
+    cells.filter((other) => Math.abs(other.row - cell.row) <= 1 && Math.abs(other.column - cell.column) <= 1);
+
+  const drawStatus = () => {
+    const flagCount = cells.filter((cell) => cell.isFlagged).length;
+    const totalSeconds = startedAt ? Math.floor((Date.now() - startedAt) / SECOND) : 0;
+    const minutes = Math.floor(totalSeconds / 60);
+    const seconds = String(totalSeconds % 60).padStart(2, "0");
+
+    statusBar.textContent = `Flags: ${flagCount}/${MINE_COUNT}    Time: ${minutes}:${seconds}`;
+  };
+
+  const startNewGame = () => {
+    clearInterval(timer);
+    isOver = false;
+    startedAt = 0;
+
+    for (const cell of cells) {
+      cell.isMine = false;
+      cell.isRevealed = false;
+      cell.isFlagged = false;
+      cell.button.className = "";
+      cell.button.textContent = "";
+      cell.button.ariaLabel = positionOf(cell);
+    }
+
+    face.textContent = "☺";
+    message.textContent = "";
+    drawStatus();
+  };
+
+  const endGame = (expression: string, text: string) => {
+    clearInterval(timer);
+    isOver = true;
+
+    face.textContent = expression;
+    message.textContent = text;
+    drawStatus();
+  };
+
+  const reveal = (cell: Cell) => {
+    if (cell.isRevealed || cell.isFlagged) {
+      return;
+    }
+
+    const neighbors = cellsAround(cell);
+    const nearbyMines = neighbors.filter((neighbor) => neighbor.isMine).length;
+
+    cell.isRevealed = true;
+    cell.button.className = `revealed mines-${nearbyMines}`;
+    cell.button.ariaLabel = `${positionOf(cell)}, ${nearbyMines} nearby`;
+
+    if (nearbyMines > 0) {
+      cell.button.textContent = String(nearbyMines);
+
+      return;
+    }
+
+    for (const neighbor of neighbors) {
+      reveal(neighbor);
+    }
+  };
+
+  const toggleFlag = (cell: Cell) => {
+    if (isOver || cell.isRevealed) {
+      return;
+    }
+
+    cell.isFlagged = !cell.isFlagged;
+    cell.button.className = cell.isFlagged ? "flagged" : "";
+    cell.button.textContent = cell.isFlagged ? "⚑" : "";
+    cell.button.ariaLabel = cell.isFlagged ? `${positionOf(cell)}, flagged` : positionOf(cell);
+    drawStatus();
+  };
+
+  for (const cell of cells) {
+    cell.button.type = "button";
+
+    cell.button.addEventListener("click", () => {
+      if (isOver || cell.isFlagged) {
+        return;
+      }
+
+      if (!startedAt) {
+        // The first click and the cells around it never have mines, so every game starts with an open area.
+        const safeCells = cellsAround(cell);
+        const candidates = cells.filter((other) => !safeCells.includes(other));
+
+        for (let placedCount = 0; placedCount < MINE_COUNT; placedCount += 1) {
+          const [mine] = candidates.splice(Math.floor(Math.random() * candidates.length), 1);
+          mine.isMine = true;
+        }
+
+        startedAt = Date.now();
+        timer = window.setInterval(drawStatus, SECOND);
+      }
+
+      if (cell.isMine) {
+        for (const mine of cells.filter((other) => other.isMine)) {
+          mine.button.className = "revealed";
+          mine.button.textContent = "✹";
+          mine.button.ariaLabel = `${positionOf(mine)}, mine`;
+        }
+
+        cell.button.classList.add("exploded");
+        endGame("☹", "Boom.");
+
+        return;
+      }
+
+      reveal(cell);
+
+      const hasWon = cells.every((other) => other.isMine || other.isRevealed);
+
+      if (hasWon) {
+        endGame("☻", "You won!");
+      }
+    });
+
+    cell.button.addEventListener("contextmenu", (event) => {
+      event.preventDefault();
+      toggleFlag(cell);
+    });
+
+    cell.button.addEventListener("keydown", (event) => {
+      if (event.key === "f") {
+        toggleFlag(cell);
+      }
+    });
+
+    board.append(cell.button);
+  }
+
+  board.style.setProperty("--size", String(SIZE));
+  face.addEventListener("click", startNewGame);
+  startNewGame();
+</script>
+
+<style>
+  .controls {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+    padding: 8px;
+  }
+  .face {
+    grid-column: 2;
+    min-width: 0;
+    padding: 0 8px;
+    font-size: 22px;
+    line-height: 30px;
+  }
+  .board {
+    display: grid;
+    grid-template-columns: repeat(var(--size), 30px);
+    grid-auto-rows: 30px;
+    justify-content: center;
+    padding-bottom: 12px;
+    user-select: none;
+  }
+  .board :global(button) {
+    padding: 0;
+    border: 1px solid #8f8a80;
+    background: linear-gradient(#fdfcfb, #d9d4cd);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .board :global(.flagged) {
+    color: #c4302b;
+  }
+  .board :global(.revealed) {
+    border-color: var(--rule);
+    background: #fff;
+  }
+  .board :global(.exploded) {
+    background: #e05a4e;
+  }
+  .board :global(.mines-1) {
+    color: #1c4f9c;
+  }
+  .board :global(.mines-2) {
+    color: #3f7a2a;
+  }
+  .board :global(.mines-3) {
+    color: #c4302b;
+  }
+  .board :global(.mines-4) {
+    color: #5c2d82;
+  }
+  .board :global(:is(.mines-5, .mines-6, .mines-7, .mines-8)) {
+    color: #7a4a12;
+  }
+</style>

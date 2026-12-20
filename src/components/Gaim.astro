@@ -16,7 +16,7 @@ import { messages } from "../lib/messages";
   <div class="tabs" aria-hidden="true">
     <span>Jarrod</span>
   </div>
-  <div class="log" role="log"></div>
+  <div class="win-body log" role="log"></div>
   <div class="format" aria-hidden="true">
     <b>B</b>
     <i>I</i>
@@ -72,12 +72,8 @@ import { messages } from "../lib/messages";
     color: #3f7a2a;
   }
   .log {
-    flex: 1;
     margin: 0 4px;
     padding: 6px 8px;
-    overflow: auto;
-    background: #fff;
-    border: 1px solid var(--border);
   }
   .log :global(p) {
     margin: 0;
