@@ -1,0 +1,123 @@
+---
+import Window from "./Window.astro";
+import { messages } from "../lib/messages";
+---
+
+<Window
+  id="gaim"
+  title="Jarrod - Gaim"
+  x={320}
+  y={70}
+  width={500}
+  height={460}
+  closed
+  menu={["Conversation", "Options"]}
+>
+  <div class="tabs" aria-hidden="true">
+    <span>Jarrod</span>
+  </div>
+  <div class="log" role="log"></div>
+  <div class="format" aria-hidden="true">
+    <b>B</b>
+    <i>I</i>
+    <u>U</u>
+    <span>A</span>
+    <span>☺</span>
+  </div>
+  <fieldset aria-label="Questions">
+    {messages.map((message) => (
+      <button type="button" data-reply={message.reply}>
+        {message.question}
+      </button>
+    ))}
+  </fieldset>
+</Window>
+
+<script>
+  const REPLY_DELAY = 1200;
+
+  const log = document.querySelector<HTMLElement>("#gaim .log")!;
+  const questions = document.querySelector<HTMLFieldSetElement>("#gaim fieldset")!;
+
+  const say = (name: string, text: string) => {
+    const line = document.createElement("p");
+    const sender = document.createElement("b");
+
+    sender.className = name;
+    sender.textContent = `(${new Date().toLocaleTimeString("en-US")}) ${name}:`;
+    line.append(sender, ` ${text}`);
+    log.append(line);
+    log.scrollTop = log.scrollHeight;
+  };
+
+  for (const button of questions.querySelectorAll("button")) {
+    button.addEventListener("click", () => {
+      say("guest", button.textContent.trim());
+      button.remove();
+      questions.disabled = true;
+
+      setTimeout(() => {
+        say("Jarrod", button.dataset.reply ?? "");
+        questions.disabled = false;
+      }, REPLY_DELAY);
+    });
+  }
+
+  say("Jarrod", "Hey. Pick a question and I'll pretend to type.");
+</script>
+
+<style>
+  .tabs:has(~ fieldset:disabled) span::after {
+    content: " is typing…";
+    color: #3f7a2a;
+  }
+  .log {
+    flex: 1;
+    margin: 0 4px;
+    padding: 6px 8px;
+    overflow: auto;
+    background: #fff;
+    border: 1px solid var(--border);
+  }
+  .log :global(p) {
+    margin: 0;
+  }
+  .log :global(.Jarrod) {
+    color: #a82f2f;
+  }
+  .log :global(.guest) {
+    color: #16569e;
+  }
+  .format {
+    display: flex;
+    gap: 14px;
+    padding: 4px 14px;
+  }
+  fieldset {
+    flex: none;
+    height: 116px;
+    margin: 0 4px 4px;
+    padding: 4px;
+    background: #fff;
+    border: 1px solid var(--border);
+  }
+  button {
+    display: block;
+    width: 100%;
+    padding: 3px 6px;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+  }
+  button:nth-child(n + 5) {
+    display: none;
+  }
+  button:hover:enabled {
+    background: var(--selected);
+  }
+  button:disabled {
+    color: var(--muted);
+    cursor: default;
+  }
+</style>
