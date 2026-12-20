@@ -18,6 +18,7 @@ const { id, title, x, y, width, height, closed = false, menu, location, status }
   id={id}
   class:list={["win", { off: closed, closed }]}
   data-title={title}
+  data-workspace="0"
   aria-label={title}
   style={{
     left: `${x}px`,

@@ -1,0 +1,175 @@
+<button id="beryl" type="button" aria-pressed="false">
+  <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
+    <path d="M12 3h20l10 12-20 23L2 15z" fill="#d8342c" stroke="#7d1a16" stroke-width="2"></path>
+    <path d="M12 3l4 12h12l4-12z" fill="#f58d80"></path>
+    <path d="M2 15h40M16 15l6 23 6-23" fill="none" stroke="#7d1a16" stroke-width="2"></path>
+  </svg>
+  Beryl
+</button>
+
+<script>
+  const STIFFNESS = 150;
+  const FRICTION = 5;
+  const MAX_STRETCH = 80;
+  const SMALLEST_WOBBLE = 1;
+  const LONGEST_FRAME = 1 / 30;
+  const SECOND = 1000;
+
+  const CORNERS = [
+    { column: 0, row: 0 },
+    { column: 1, row: 0 },
+    { column: 1, row: 1 },
+    { column: 0, row: 1 },
+  ];
+
+  const beryl = document.querySelector<HTMLButtonElement>("#beryl")!;
+
+  beryl.addEventListener("click", () => {
+    beryl.ariaPressed = beryl.ariaPressed === "true" ? "false" : "true";
+  });
+
+  const limitStretch = (stretch: number) => Math.min(Math.max(stretch, -MAX_STRETCH), MAX_STRETCH);
+
+  for (const appWindow of document.querySelectorAll<HTMLElement>(".win")) {
+    const titleBar = appWindow.querySelector<HTMLElement>(".titlebar")!;
+
+    let grabbedColumn = 0;
+    let stretchX = 0;
+    let stretchY = 0;
+    let speedX = 0;
+    let speedY = 0;
+    let isWobbling = false;
+    let pointerId = 0;
+    let previousTime = 0;
+    let previousLeft = 0;
+    let previousTop = 0;
+
+    const wobble = (time: number) => {
+      const seconds = Math.min((time - previousTime) / SECOND, LONGEST_FRAME);
+      const movedX = appWindow.offsetLeft - previousLeft;
+      const movedY = appWindow.offsetTop - previousTop;
+
+      previousTime = time;
+      previousLeft = appWindow.offsetLeft;
+      previousTop = appWindow.offsetTop;
+
+      speedX -= (STIFFNESS * stretchX + FRICTION * speedX) * seconds;
+      speedY -= (STIFFNESS * stretchY + FRICTION * speedY) * seconds;
+      stretchX = limitStretch(stretchX + speedX * seconds - movedX);
+      stretchY = limitStretch(stretchY + speedY * seconds - movedY);
+
+      const isHeld = titleBar.hasPointerCapture(pointerId);
+      const isMoving = Math.hypot(stretchX, stretchY, speedX, speedY) > SMALLEST_WOBBLE;
+
+      if (!isHeld && !isMoving) {
+        isWobbling = false;
+        appWindow.style.transform = "";
+
+        return;
+      }
+
+      const width = appWindow.offsetWidth;
+      const height = appWindow.offsetHeight;
+
+      // The farther a corner is from the mouse, the more it lags.
+      const [topLeft, topRight, bottomRight, bottomLeft] = CORNERS.map((corner) => {
+        const looseness = Math.min((corner.column - grabbedColumn) ** 4 + corner.row, 1);
+
+        return {
+          x: corner.column * width + stretchX * looseness,
+          y: corner.row * height + stretchY * looseness,
+        };
+      });
+
+      // Math from Paul Heckbert, "Fundamentals of Texture Mapping and Image Warping" (1989).
+      const rightX = topRight.x - bottomRight.x;
+      const rightY = topRight.y - bottomRight.y;
+      const bottomX = bottomLeft.x - bottomRight.x;
+      const bottomY = bottomLeft.y - bottomRight.y;
+      const skewX = topLeft.x - topRight.x + bottomRight.x - bottomLeft.x;
+      const skewY = topLeft.y - topRight.y + bottomRight.y - bottomLeft.y;
+      const area = rightX * bottomY - bottomX * rightY;
+      const perspectiveX = (skewX * bottomY - bottomX * skewY) / area;
+      const perspectiveY = (rightX * skewY - skewX * rightY) / area;
+
+      const acrossX = (topRight.x - topLeft.x + perspectiveX * topRight.x) / width;
+      const acrossY = (topRight.y - topLeft.y + perspectiveX * topRight.y) / width;
+      const downX = (bottomLeft.x - topLeft.x + perspectiveY * bottomLeft.x) / height;
+      const downY = (bottomLeft.y - topLeft.y + perspectiveY * bottomLeft.y) / height;
+
+      const matrix = [
+        [acrossX, acrossY, 0, perspectiveX / width],
+        [downX, downY, 0, perspectiveY / height],
+        [0, 0, 1, 0],
+        [topLeft.x, topLeft.y, 0, 1],
+      ];
+
+      appWindow.style.transform = `matrix3d(${matrix.flat().map((value) => value.toFixed(8))})`;
+      requestAnimationFrame(wobble);
+    };
+
+    // Shell.astro captures the pointer when a drag starts.
+    appWindow.addEventListener("pointerdown", (event) => {
+      if (beryl.ariaPressed !== "true" || !titleBar.hasPointerCapture(event.pointerId)) {
+        return;
+      }
+
+      grabbedColumn = (event.clientX - appWindow.offsetLeft) / appWindow.offsetWidth;
+      pointerId = event.pointerId;
+
+      if (isWobbling) {
+        return;
+      }
+
+      isWobbling = true;
+      previousTime = performance.now();
+      previousLeft = appWindow.offsetLeft;
+      previousTop = appWindow.offsetTop;
+      requestAnimationFrame(wobble);
+    });
+  }
+</script>
+
+<style>
+  #beryl[aria-pressed="true"]::after {
+    content: "✓";
+    margin-left: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #beryl {
+      display: none;
+    }
+  }
+</style>
+
+<style is:global>
+  ::view-transition {
+    background: #000;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: 0.8s both cube;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(root) {
+    --start: 0deg;
+  }
+  ::view-transition-new(root) {
+    --start: 90deg;
+  }
+  @keyframes cube {
+    from {
+      transform: perspective(150vw) translateZ(-50vw) rotateY(calc(var(--turn) * var(--start))) translateZ(50vw);
+      animation-timing-function: ease-in;
+    }
+    50% {
+      transform: perspective(150vw) translateZ(-90vw) rotateY(calc(var(--turn) * (var(--start) - 45deg)))
+        translateZ(50vw);
+      animation-timing-function: ease-out;
+    }
+    to {
+      transform: perspective(150vw) translateZ(-50vw) rotateY(calc(var(--turn) * (var(--start) - 90deg)))
+        translateZ(50vw);
+    }
+  }
+</style>

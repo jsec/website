@@ -134,7 +134,7 @@ button {
   left: 261px;
   left: anchor(left);
 }
-.menu a {
+.menu :is(a, button) {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -142,25 +142,32 @@ button {
   color: var(--text);
   text-decoration: none;
 }
+.menu button {
+  width: 100%;
+  border: 0;
+  background: none;
+}
 .menu hr {
   margin: 2px 4px;
   border: 0;
   border-top: 1px solid var(--rule);
 }
-.menu a:is(:hover, :focus-visible) {
+.menu :is(a, button):is(:hover, :focus-visible) {
   background: var(--selected);
   color: #000;
 }
 html:not(.js) .desktop-only {
   display: none;
 }
-.workspaces span {
+.workspaces button {
   width: 22px;
   height: 16px;
+  padding: 0;
+  cursor: pointer;
   background: #c9c4bc;
   border: 1px solid #8f8a80;
 }
-.workspaces span:first-child {
+.workspaces [aria-pressed="true"] {
   background: #86abd9;
   border-color: #4c6f9f;
 }
@@ -209,6 +216,7 @@ html:not(.js) .desktop-only {
 
 .win {
   position: absolute;
+  transform-origin: 0 0;
   display: flex;
   flex-direction: column;
   max-height: calc(100% - 24px);
@@ -232,7 +240,8 @@ html:not(.js) .desktop-only {
   flex: none;
 }
 .win.closed,
-.win.minimized {
+.win.minimized,
+.win.elsewhere {
   display: none;
 }
 html:not(.js) .win:is(:target, :has(:target)) {

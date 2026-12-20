@@ -301,7 +301,7 @@ Tab completes names. Up and Down go through earlier commands.`;
       return;
     }
 
-    // With nothing typed, Tab still moves to the next control, so keyboard users can leave the terminal.
+    // Let Tab leave the terminal when nothing is typed.
     if (event.key !== "Tab" || event.shiftKey || !input.value) {
       return;
     }
@@ -326,7 +326,6 @@ Tab completes names. Up and Down go through earlier commands.`;
     }
   });
 
-  // Clicking anywhere in the terminal puts the cursor in the input, unless the click ended a text selection.
   screen.addEventListener("click", () => {
     if (getSelection()?.isCollapsed) {
       input.focus();

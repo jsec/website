@@ -1,4 +1,5 @@
 ---
+import Beryl from "../components/Beryl.astro";
 import { SITE } from "../consts";
 import "../styles/global.css";
 
@@ -49,6 +50,7 @@ const fullTitle = `${title ?? SITE.title} — ${SITE.name}`;
         Applications
       </button>
       <nav id="applications" class="menu" aria-label="Applications" popover>
+        <Beryl />
         <a href="/#work">
           <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
             <path d="M2 6h15l4 4h21v27H2z" fill="#6f98d4" stroke="#2c4f86" stroke-width="2" />
@@ -166,11 +168,11 @@ const fullTitle = `${title ?? SITE.title} — ${SITE.name}`;
 
     <footer class="panel bottom">
       <div id="taskbar" style="display: flex; flex-wrap: wrap; gap: 2px"></div>
-      <div class="workspaces" style="margin-left: auto; display: flex; gap: 2px; padding: 4px 0" aria-hidden="true">
-        <span></span>
-        <span></span>
-        <span></span>
-        <span></span>
+      <div class="workspaces" style="margin-left: auto; display: flex; gap: 2px; padding: 4px 0">
+        <button class="desktop-only" type="button" aria-label="Workspace 1" aria-pressed="true"></button>
+        <button class="desktop-only" type="button" aria-label="Workspace 2" aria-pressed="false"></button>
+        <button class="desktop-only" type="button" aria-label="Workspace 3" aria-pressed="false"></button>
+        <button class="desktop-only" type="button" aria-label="Workspace 4" aria-pressed="false"></button>
       </div>
     </footer>
 
@@ -185,22 +187,28 @@ const fullTitle = `${title ?? SITE.title} — ${SITE.name}`;
       const browser = document.getElementById("browser");
       const back = document.querySelector<HTMLButtonElement>("#back");
       const forward = document.querySelector<HTMLButtonElement>("#forward");
+      const beryl = document.getElementById("beryl")!;
+      const workspaceButtons = [...document.querySelectorAll<HTMLButtonElement>(".workspaces button")];
       const visited: string[] = [];
       let position = -1;
       let topZIndex = 100;
+      let workspace = 0;
+      let nextWorkspace = 0;
+      let isTurning = false;
 
       const windowFor = (hash: string) => document.getElementById(hash.slice(1))?.closest<HTMLElement>(".win");
       const isClosed = (appWindow: HTMLElement) => appWindow.classList.contains("closed");
       const isMinimized = (appWindow: HTMLElement) => appWindow.classList.contains("minimized");
       const isFocused = (appWindow: HTMLElement) => !appWindow.classList.contains("off");
-      const isOpen = (appWindow: HTMLElement) => !isClosed(appWindow) && !isMinimized(appWindow);
+      const isHere = (appWindow: HTMLElement) => appWindow.dataset.workspace === String(workspace);
+      const isOpen = (appWindow: HTMLElement) => !isClosed(appWindow) && !isMinimized(appWindow) && isHere(appWindow);
       const isStacked = (appWindow: HTMLElement) => getComputedStyle(appWindow).position !== "absolute";
 
       const drawTaskbar = () => {
         taskbar.replaceChildren();
 
         for (const appWindow of appWindows) {
-          if (isClosed(appWindow)) {
+          if (isClosed(appWindow) || !isHere(appWindow)) {
             continue;
           }
 
@@ -226,15 +234,19 @@ const fullTitle = `${title ?? SITE.title} — ${SITE.name}`;
         }
       };
 
+      const raise = (appWindow: HTMLElement) => {
+        topZIndex += 1;
+        appWindow.style.zIndex = String(topZIndex);
+      };
+
       const focus = (appWindow: HTMLElement) => {
         for (const other of appWindows) {
           other.classList.toggle("off", other !== appWindow);
         }
 
-        topZIndex += 1;
-        appWindow.style.zIndex = String(topZIndex);
-
+        raise(appWindow);
         drawTaskbar();
+        appWindow.querySelector<HTMLInputElement>("[autofocus]")?.focus();
       };
 
       const focusTop = () => {
@@ -249,10 +261,67 @@ const fullTitle = `${title ?? SITE.title} — ${SITE.name}`;
         }
       };
 
+      const showWorkspace = (index: number) => {
+        workspace = index;
+
+        for (const appWindow of appWindows) {
+          appWindow.classList.toggle("elsewhere", !isHere(appWindow));
+        }
+
+        for (const [buttonIndex, button] of workspaceButtons.entries()) {
+          button.ariaPressed = String(buttonIndex === index);
+        }
+
+        focusTop();
+      };
+
+      const turnTo = async (index: number) => {
+        nextWorkspace = index;
+
+        if (isTurning) {
+          return;
+        }
+
+        if (beryl.ariaPressed !== "true" || !("startViewTransition" in document)) {
+          showWorkspace(index);
+
+          return;
+        }
+
+        isTurning = true;
+
+        // Someone can pick another workspace mid-turn.
+        while (workspace !== nextWorkspace) {
+          const sideCount = workspaceButtons.length;
+          const sidesToTheRight = (nextWorkspace - workspace + sideCount) % sideCount;
+          const direction = sidesToTheRight <= sideCount / 2 ? 1 : -1;
+          const side = (workspace + direction + sideCount) % sideCount;
+
+          document.documentElement.style.setProperty("--turn", String(direction));
+
+          const turn = document.startViewTransition(() => showWorkspace(side));
+          await turn.finished;
+        }
+
+        isTurning = false;
+      };
+
       const openWindow = (appWindow: HTMLElement) => {
+        if (isClosed(appWindow)) {
+          appWindow.dataset.workspace = String(nextWorkspace);
+          appWindow.classList.toggle("elsewhere", !isHere(appWindow));
+        }
+
         appWindow.classList.remove("closed", "minimized");
-        focus(appWindow);
-        appWindow.querySelector<HTMLInputElement>("[autofocus]")?.focus();
+
+        if (isHere(appWindow) && !isTurning) {
+          focus(appWindow);
+
+          return;
+        }
+
+        raise(appWindow);
+        turnTo(Number(appWindow.dataset.workspace));
       };
 
       const minimize = (appWindow: HTMLElement) => {
@@ -378,6 +447,25 @@ const fullTitle = `${title ?? SITE.title} — ${SITE.name}`;
       forward?.addEventListener("click", () => {
         position += 1;
         location.hash = visited[position];
+      });
+
+      for (const [index, button] of workspaceButtons.entries()) {
+        button.addEventListener("click", () => turnTo(index));
+      }
+
+      document.addEventListener("keydown", (event) => {
+        const isArrow = event.key === "ArrowLeft" || event.key === "ArrowRight";
+
+        if (!event.ctrlKey || !event.altKey || !isArrow) {
+          return;
+        }
+
+        event.preventDefault();
+
+        const sideCount = workspaceButtons.length;
+        const direction = event.key === "ArrowRight" ? 1 : -1;
+
+        turnTo((nextWorkspace + direction + sideCount) % sideCount);
       });
 
       for (const menu of document.querySelectorAll<HTMLElement>(".menu")) {

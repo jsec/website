@@ -122,7 +122,7 @@ import Window from "./Window.astro";
       }
 
       if (!startedAt) {
-        // The first click and the cells around it never have mines, so every game starts with an open area.
+        // No mines next to the first click.
         const safeCells = cellsAround(cell);
         const candidates = cells.filter((other) => !safeCells.includes(other));
 
