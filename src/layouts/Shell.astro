@@ -1,5 +1,6 @@
 ---
 import Beryl from "../components/Beryl.astro";
+import Tray from "../components/Tray.astro";
 import { SITE } from "../consts";
 import "../styles/global.css";
 
@@ -125,7 +126,10 @@ const fullTitle = `${title ?? SITE.title} — ${SITE.name}`;
           LinkedIn
         </a>
       </nav>
-      <span id="clock" style="margin-left: auto; padding: 0 8px"></span>
+      <div class="tray">
+        <Tray />
+        <span id="clock"></span>
+      </div>
     </header>
 
     <main class="desk">
