@@ -1,6 +1,7 @@
 ---
 import About from "./About.astro";
 import PhoneScreen from "./PhoneScreen.astro";
+import PhoneText from "./PhoneText.astro";
 import { SITE } from "../consts";
 import { getJobs, getProjects } from "../lib/entries";
 import { month } from "../lib/format";
@@ -87,6 +88,16 @@ const projects = await getProjects();
         </svg>
         Résumé
       </a>
+      <a href="#text">
+        <svg viewBox="0 0 60 60" aria-hidden="true">
+          <path d="M0 0h60v60H0z" fill="#4fb62c"></path>
+          <path
+            d="M30 12c12 0 21 7 21 16s-9 16-21 16l-5-.4L14 50l3-9C12 38 9 33 9 28c0-9 9-16 21-16z"
+            fill="#fff"
+          ></path>
+        </svg>
+        Text
+      </a>
     </nav>
     <nav class="apps dock" aria-label="Contact">
       <a href={`mailto:${SITE.email}`}>
@@ -120,6 +131,8 @@ const projects = await getProjects();
       <About jobs={jobs} />
     </div>
   </PhoneScreen>
+
+  <PhoneText />
 
   <PhoneScreen name="work" title="Work">
     <div class="group">
@@ -488,7 +501,6 @@ const projects = await getProjects();
     }
 
     .app {
-      padding-bottom: 20px;
       background: repeating-linear-gradient(to right, #c5ccd4 0 5px, #cbd2d8 5px 7px);
     }
     .navbar {
@@ -549,6 +561,9 @@ const projects = await getProjects();
       border-radius: 10px;
       overflow: hidden;
     }
+    .group:last-child {
+      margin-bottom: 20px;
+    }
     .row {
       display: flex;
       align-items: center;
@@ -600,7 +615,6 @@ const projects = await getProjects();
     }
 
     [data-screen="about"] {
-      padding: 0;
       background: #fbf3a4;
     }
     [data-screen="about"] .navbar {

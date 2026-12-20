@@ -1,0 +1,142 @@
+---
+import PhoneScreen from "./PhoneScreen.astro";
+
+const messages = [
+  {
+    question: "Is this really you?",
+    reply: "No. I wrote the replies in advance. You're texting an array.",
+  },
+  {
+    question: "What were you programming in '99?",
+    reply: "Snake, in QBASIC.",
+  },
+  {
+    question: "Worst bug you ever shipped?",
+    reply: "A bad foreign key. That's all I'm allowed to say.",
+  },
+  {
+    question: "Why does your site look like 2005?",
+    reply: "I found Linux in 2007. My first distro was Fedora Core 6, and it looked like this.",
+  },
+  {
+    question: "Best code you ever deleted?",
+    reply: "I once replaced 350 lines of logic with 4 Lodash functions and a switch statement.",
+  },
+  {
+    question: "Tabs or spaces?",
+    reply: "Tabs. I used to be a spaces guy. We all make mistakes.",
+  },
+  {
+    question: "Who's your F1 driver?",
+    reply: "Lewis Hamilton.",
+  },
+  {
+    question: "What do you do for fun?",
+    reply: "Golf, sim racing, hanging out with my wife and daughter, and side projects so AI doesn't rot my brain.",
+  },
+];
+---
+
+<PhoneScreen name="text" title="Jarrod">
+  <div class="chat" role="log">
+    <p class="bubble">Hey. Tap one of these, typing on this thing is awful.</p>
+  </div>
+  <fieldset class="questions" aria-label="Questions">
+    {messages.map((message) => (
+      <button type="button" data-reply={message.reply}>
+        {message.question}
+      </button>
+    ))}
+  </fieldset>
+</PhoneScreen>
+
+<script>
+  const REPLY_DELAY = 1200;
+
+  const screen = document.querySelector<HTMLElement>("[data-screen=text]")!;
+  const chat = document.querySelector<HTMLElement>(".chat")!;
+  const questions = document.querySelector<HTMLFieldSetElement>(".questions")!;
+
+  const addBubble = (text: string) => {
+    const bubble = document.createElement("p");
+    bubble.className = "bubble";
+    bubble.textContent = text;
+    chat.append(bubble);
+
+    return bubble;
+  };
+
+  for (const button of questions.querySelectorAll("button")) {
+    button.addEventListener("click", () => {
+      addBubble(button.textContent.trim()).classList.add("sent");
+      button.remove();
+      questions.disabled = true;
+
+      const reply = addBubble("…");
+      screen.scrollIntoView({ block: "end" });
+
+      setTimeout(() => {
+        reply.textContent = button.dataset.reply ?? "";
+        screen.scrollIntoView({ block: "end" });
+        questions.disabled = false;
+      }, REPLY_DELAY);
+    });
+  }
+</script>
+
+<style is:global>
+  .chat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 10px;
+    background: #dbe2ed;
+  }
+  .bubble {
+    max-width: 75%;
+    margin: 0;
+    padding: 7px 14px;
+    border: 1px solid #a3a7ad;
+    border-radius: 18px;
+    background: linear-gradient(#fff, #e2e4e8);
+  }
+  .bubble.sent {
+    align-self: flex-end;
+    border-color: #6f9c3d;
+    background: linear-gradient(#d3f3a4, #9bdb4e);
+  }
+  .questions {
+    position: sticky;
+    bottom: 0;
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 8px 10px;
+    border: 0;
+    border-top: 1px solid #6b7683;
+    background: linear-gradient(#c3cad4, #98a3b1);
+  }
+  .questions:not(:has(button)) {
+    display: none;
+  }
+  .questions button {
+    min-height: 44px;
+    border: 1px solid #5c6570;
+    border-radius: 10px;
+    background: linear-gradient(#fff, #e4e6ea 50%, #d5d8dd 50%, #e6e8eb);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .questions button:nth-child(n + 5) {
+    display: none;
+  }
+  .questions button:active {
+    background: linear-gradient(#058cf5, #015de6);
+    color: #fff;
+  }
+  .questions:disabled button {
+    opacity: 0.5;
+  }
+</style>
