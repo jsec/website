@@ -6,7 +6,7 @@ interface Props {
   title?: string;
 }
 const { title } = Astro.props;
-const full = `${title ?? SITE.title} — ${SITE.name}`;
+const fullTitle = `${title ?? SITE.title} — ${SITE.name}`;
 ---
 
 <!doctype html>
@@ -14,7 +14,7 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{full}</title>
+    <title>{fullTitle}</title>
     <meta name="description" content={SITE.description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
@@ -26,7 +26,7 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
       media="(min-width: 901px)"
       crossorigin
     />
-    <meta property="og:title" content={full} />
+    <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={SITE.description} />
     <meta property="og:type" content="website" />
     <meta property="og:image" content={new URL("/preview.png", Astro.site)} />
@@ -192,7 +192,6 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
       const windowFor = (hash: string) => document.getElementById(hash.slice(1))?.closest<HTMLElement>(".win");
       const isClosed = (appWindow: HTMLElement) => appWindow.classList.contains("closed");
       const isMinimized = (appWindow: HTMLElement) => appWindow.classList.contains("minimized");
-      const isMaximized = (appWindow: HTMLElement) => appWindow.classList.contains("maximized");
       const isFocused = (appWindow: HTMLElement) => !appWindow.classList.contains("off");
       const isOpen = (appWindow: HTMLElement) => !isClosed(appWindow) && !isMinimized(appWindow);
       const isStacked = (appWindow: HTMLElement) => getComputedStyle(appWindow).position !== "absolute";
@@ -290,10 +289,12 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
       const openFromHash = (hash: string) => {
         const appWindow = windowFor(hash);
 
-        if (appWindow) {
-          showPage(hash);
-          openWindow(appWindow);
+        if (!appWindow) {
+          return;
         }
+
+        showPage(hash);
+        openWindow(appWindow);
       };
 
       for (const appWindow of appWindows) {
@@ -339,8 +340,9 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
         titleBar.addEventListener("pointerdown", (event) => {
           const isLeftButton = event.button === 0;
           const isOnButton = event.target instanceof Element && event.target.closest(".wbtn");
+          const isMaximized = appWindow.classList.contains("maximized");
 
-          if (!isLeftButton || isOnButton || isStacked(appWindow) || isMaximized(appWindow)) {
+          if (!isLeftButton || isOnButton || isStacked(appWindow) || isMaximized) {
             return;
           }
 

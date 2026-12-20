@@ -3,5 +3,9 @@ export const month = (date: Date | "Now") => {
     return "now";
   }
 
-  return date.toLocaleString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+  return date.toLocaleString("en-US", {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 };

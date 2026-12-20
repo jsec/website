@@ -48,10 +48,10 @@ const services = [
       Welcome to <b>{SITE.name}</b>
     </div>
     <div>Press any key to skip startup.</div>
-    {services.map(({ name, finishedAt }, index) => (
+    {services.map((service, index) => (
       <div class="service" style={`--at: ${services[index - 1]?.finishedAt ?? 0}s`}>
-        <span>{name}:</span>
-        <span class="status" style={`--at: ${finishedAt}s`}>
+        <span>{service.name}:</span>
+        <span class="status" style={`--at: ${service.finishedAt}s`}>
           [<b>{"  OK  "}</b>]
         </span>
       </div>
@@ -62,10 +62,11 @@ const services = [
 <script is:inline>
   {
     const boot = document.getElementById("boot");
-    const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const isMotionReduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const hasBooted = sessionStorage.getItem("booted");
     const isDesktop = matchMedia("(min-width: 901px)").matches;
 
-    if (isDesktop && !sessionStorage.getItem("booted") && !location.hash && !reducedMotion) {
+    if (isDesktop && !hasBooted && !location.hash && !isMotionReduced) {
       sessionStorage.setItem("booted", "1");
       boot.hidden = false;
 

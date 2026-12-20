@@ -9,17 +9,19 @@ interface Props {
 }
 const { jobs, projects } = Astro.props;
 
-const jobText = ({ data, body }: CollectionEntry<"work">) =>
-  `${data.company}
-${data.role}
-${month(data.dateStart)} – ${month(data.dateEnd)}
+const jobText = (job: CollectionEntry<"work">) =>
+  `${job.data.company}
+${job.data.role}
+${month(job.data.dateStart)} – ${month(job.data.dateEnd)}
 
-${body}
+${job.body}
 
-Built with: ${data.stack.join(", ")}`;
+Built with: ${job.data.stack.join(", ")}`;
 
-const projectText = ({ data, body }: CollectionEntry<"projects">) =>
-  [data.title, data.summary, body, data.site, data.repo].filter(Boolean).join("\n\n");
+const projectText = (project: CollectionEntry<"projects">) =>
+  [project.data.title, project.data.summary, project.body, project.data.site, project.data.repo]
+    .filter(Boolean)
+    .join("\n\n");
 ---
 
 <Window
@@ -70,6 +72,9 @@ const projectText = ({ data, body }: CollectionEntry<"projects">) =>
 <script>
   import { SITE } from "../consts";
 
+  const WHITESPACE = /\s+/g;
+  const HOME_FOLDER = /^(~|\/home\/jarrod)/;
+
   const HELP = `ls [dir]      list files
 cd [dir]      change directory
 cat <file>    print a file
@@ -113,7 +118,7 @@ Tab completes names. Up and Down go through earlier commands.`;
     const isAbsolute = path.startsWith("/") || path.startsWith("~");
     const parts = isAbsolute ? [] : [directory];
 
-    for (const part of path.replace(/^(~|\/home\/jarrod)/, "").split("/")) {
+    for (const part of path.replace(HOME_FOLDER, "").split("/")) {
       if (part === "..") {
         parts.pop();
       } else if (part !== ".") {
@@ -125,9 +130,9 @@ Tab completes names. Up and Down go through earlier commands.`;
   };
 
   const findFile = (path: string) => {
-    const full = fullPath(path);
+    const wantedPath = fullPath(path);
 
-    return files.find((file) => file.path === full || file.path === `${full}.md`);
+    return files.find((file) => file.path === wantedPath || file.path === `${wantedPath}.md`);
   };
 
   const namesIn = (folderPath: string) => {
@@ -143,12 +148,6 @@ Tab completes names. Up and Down go through earlier commands.`;
     }
 
     return names;
-  };
-
-  const aboutText = () => {
-    const lines = document.querySelectorAll("#about .editor > *");
-
-    return [...lines].map((line) => line.textContent.trim().replace(/\s+/g, " ")).join("\n");
   };
 
   const ls = (path = ".") => {
@@ -197,7 +196,9 @@ Tab completes names. Up and Down go through earlier commands.`;
     }
 
     if (file.path === "about.txt") {
-      return aboutText();
+      const lines = document.querySelectorAll("#about .editor > *");
+
+      return [...lines].map((line) => line.textContent.trim().replace(WHITESPACE, " ")).join("\n");
     }
 
     return file.link.textContent;
@@ -245,16 +246,68 @@ Tab completes names. Up and Down go through earlier commands.`;
         return "rm: I only have the one copy.";
       case "clear":
         output.replaceChildren();
+
         return "";
       case "exit":
         appWindow.querySelector<HTMLAnchorElement>(".close")!.click();
+
         return "";
       default:
         return `bash: ${name}: command not found`;
     }
   };
 
-  const complete = () => {
+  const showHistory = (index: number) => {
+    historyIndex = Math.min(Math.max(index, 0), history.length);
+    input.value = history[historyIndex] ?? "";
+  };
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const line = input.value.trim();
+    const [name, ...args] = line.split(WHITESPACE);
+    const path = args.find((arg) => !arg.startsWith("-"));
+
+    print(`${prompt()} ${line}`);
+    input.value = "";
+
+    if (name) {
+      history.push(line);
+      historyIndex = history.length;
+
+      const commandOutput = run(name, path);
+
+      if (commandOutput) {
+        print(commandOutput);
+      }
+    }
+
+    label.textContent = prompt();
+  });
+
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "ArrowUp") {
+      event.preventDefault();
+      showHistory(historyIndex - 1);
+
+      return;
+    }
+
+    if (event.key === "ArrowDown") {
+      event.preventDefault();
+      showHistory(historyIndex + 1);
+
+      return;
+    }
+
+    // With nothing typed, Tab still moves to the next control, so keyboard users can leave the terminal.
+    if (event.key !== "Tab" || event.shiftKey || !input.value) {
+      return;
+    }
+
+    event.preventDefault();
+
     const words = input.value.split(" ");
     const word = words.pop() ?? "";
     const folderPath = word.slice(0, word.lastIndexOf("/") + 1);
@@ -270,49 +323,6 @@ Tab completes names. Up and Down go through earlier commands.`;
       input.value = [...words, `${folderPath}${matches[0]}`].join(" ");
     } else if (matches.length > 1) {
       print(`${prompt()} ${input.value}\n${matches.join("  ")}`);
-    }
-  };
-
-  const showHistory = (index: number) => {
-    historyIndex = Math.min(Math.max(index, 0), history.length);
-    input.value = history[historyIndex] ?? "";
-  };
-
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-
-    const line = input.value.trim();
-    const [name, ...args] = line.split(/\s+/);
-    const path = args.find((arg) => !arg.startsWith("-"));
-
-    print(`${prompt()} ${line}`);
-    input.value = "";
-
-    if (name) {
-      history.push(line);
-      historyIndex = history.length;
-
-      const result = run(name, path);
-
-      if (result) {
-        print(result);
-      }
-    }
-
-    label.textContent = prompt();
-  });
-
-  input.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowUp") {
-      event.preventDefault();
-      showHistory(historyIndex - 1);
-    } else if (event.key === "ArrowDown") {
-      event.preventDefault();
-      showHistory(historyIndex + 1);
-    } else if (event.key === "Tab" && !event.shiftKey && input.value) {
-      // With nothing typed, Tab still moves to the next control, so keyboard users can leave the terminal.
-      event.preventDefault();
-      complete();
     }
   });
 
