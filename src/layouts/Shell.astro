@@ -4,9 +4,8 @@ import "../styles/global.css";
 
 interface Props {
   title?: string;
-  description?: string;
 }
-const { title, description = SITE.description } = Astro.props;
+const { title } = Astro.props;
 const full = `${title ?? SITE.title} — ${SITE.name}`;
 ---
 
@@ -16,10 +15,9 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{full}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={SITE.description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-    <link rel="alternate" type="application/rss+xml" title={SITE.name} href="/rss.xml" />
     <link
       rel="preload"
       href="/fonts/DejaVuSans.woff2"
@@ -29,7 +27,7 @@ const full = `${title ?? SITE.title} — ${SITE.name}`;
       crossorigin
     />
     <meta property="og:title" content={full} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={SITE.description} />
     <meta property="og:type" content="website" />
     <meta property="og:image" content={new URL("/preview.png", Astro.site)} />
     <meta property="og:image:width" content="1200" />

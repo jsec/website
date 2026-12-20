@@ -164,9 +164,6 @@ html:not(.js) .desktop-only {
   background: #86abd9;
   border-color: #4c6f9f;
 }
-.muted {
-  color: var(--muted);
-}
 .panel-rule {
   width: 1px;
   height: 18px;
@@ -234,9 +231,7 @@ html:not(.js) .desktop-only {
 .win > .statusbar {
   flex: none;
 }
-.win.closed {
-  display: none;
-}
+.win.closed,
 .win.minimized {
   display: none;
 }
@@ -286,7 +281,8 @@ html:not(.js) .win:is(:target, :has(:target)) {
   text-decoration: none;
   cursor: pointer;
 }
-.minimize {
+.minimize,
+.maximize {
   position: relative;
 }
 .minimize::after {
@@ -297,9 +293,6 @@ html:not(.js) .win:is(:target, :has(:target)) {
   bottom: 4px;
   height: 2px;
   background: currentColor;
-}
-.maximize {
-  position: relative;
 }
 .maximize::after {
   content: "";
@@ -315,7 +308,6 @@ html:not(.js) .win:is(:target, :has(:target)) {
   height: 100% !important;
   max-height: none;
   resize: none;
-  border-radius: 0;
 }
 .win.off .wbtn {
   border-color: #8f8a80;
@@ -444,16 +436,6 @@ html:not(.js) .win:is(:target, :has(:target)) {
 }
 .text li + li {
   margin-top: 4px;
-}
-.text pre {
-  padding: 10px 12px;
-  overflow-x: auto;
-  font-size: 12px;
-}
-.text blockquote {
-  padding-left: 12px;
-  border-left: 3px solid var(--rule);
-  color: var(--muted);
 }
 
 .list {
@@ -622,17 +604,6 @@ ul.badges li {
 }
 .badges .status b {
   background: #3f7a2a;
-}
-
-/* Shiki "css-variables" theme for code blocks in posts */
-.astro-code {
-  --astro-code-foreground: var(--text);
-  --astro-code-background: #f6f4f1;
-  --astro-code-token-comment: var(--muted);
-  --astro-code-token-keyword: #8a1f6d;
-  --astro-code-token-string: #2a6b22;
-  --astro-code-token-string-expression: #2a6b22;
-  --astro-code-token-function: #1c4f9c;
 }
 
 @media (max-width: 900px) {

@@ -4,19 +4,13 @@
   "version": "2.0.0",
   "scripts": {
     "dev": "astro dev",
-    "dev:network": "astro dev --host",
-    "start": "astro dev",
     "build": "astro check && astro build",
     "preview": "astro preview",
-    "preview:network": "astro preview --host",
-    "astro": "astro",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },
   "dependencies": {
     "@astrojs/check": "^0.9.10",
-    "@astrojs/mdx": "^7.0.5",
-    "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.3",
     "astro": "^7.2.2",
     "typescript": "^5.9.3"
