@@ -38,6 +38,7 @@ const fullTitle = `${title ?? SITE.title} — ${SITE.name}`;
     <meta name="twitter:card" content="summary_large_image" />
     <script is:inline>
       document.documentElement.classList.add("js");
+      document.documentElement.dataset.wallpaper = localStorage.getItem("wallpaper") ?? "Bubbles";
     </script>
   </head>
   <body>
@@ -51,45 +52,118 @@ const fullTitle = `${title ?? SITE.title} — ${SITE.name}`;
         Applications
       </button>
       <nav id="applications" class="menu" aria-label="Applications" popover>
-        <Beryl />
-        <a href="/#work">
-          <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
-            <path d="M2 6h15l4 4h21v27H2z" fill="#6f98d4" stroke="#2c4f86" stroke-width="2" />
-            <path d="M2 14h40v23H2z" fill="#9dbde9" stroke="#2c4f86" stroke-width="2" />
-          </svg>
-          File Browser
-        </a>
-        <a href="/#gaim">
-          <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
-            <circle cx="22" cy="10" r="8" fill="#f7d02c" stroke="#7a5c10" stroke-width="2" />
-            <path d="M8 38c0-25 28-25 28 0z" fill="#f7d02c" stroke="#7a5c10" stroke-width="2" />
-          </svg>
-          Gaim
-        </a>
-        <a href="/#mines">
-          <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
-            <path d="M22 3v34M5 20h34M10 8l24 24M34 8L10 32" stroke="#222" stroke-width="4" />
-            <circle cx="22" cy="20" r="11" fill="#222" />
-            <circle cx="18" cy="16" r="3" fill="#fff" />
-          </svg>
-          Mines
-        </a>
-        <a href="/#terminal">
-          <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
-            <path d="M2 3h40v34H2z" fill="#d6d2cb" stroke="#555" stroke-width="2" />
-            <path d="M5 6h34v28H5z" fill="#111" />
-            <path d="M10 12l8 7-8 7M21 27h11" fill="none" stroke="#fff" stroke-width="3" />
-          </svg>
-          Terminal
-        </a>
-        <a href="/#about">
-          <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
-            <path d="M7 2h26v36H7z" fill="#fff" stroke="#555" stroke-width="2" />
-            <path d="M12 11h16M12 18h16M12 25h9" stroke="#888" stroke-width="3" />
-            <path d="M22 33l2-7L37 13l5 5-13 13z" fill="#f0b83c" stroke="#7a5410" stroke-width="2" />
-          </svg>
-          Text Editor
-        </a>
+        <div class="menu-group">
+          <button type="button" aria-haspopup="true">
+            <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
+              <path d="M8 2h28v36H8z" fill="#d6d2cb" stroke="#555" stroke-width="2" />
+              <path d="M13 7h18v7H13z" fill="#b9d3a4" stroke="#555" stroke-width="2" />
+              <path d="M13 21h18M13 27h18M13 33h18" stroke="#444" stroke-width="4" stroke-dasharray="4 3" />
+            </svg>
+            Accessories
+          </button>
+          <div class="submenu" role="group" aria-label="Accessories">
+            <a href="/#about">
+              <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
+                <path d="M7 2h26v36H7z" fill="#fff" stroke="#555" stroke-width="2" />
+                <path d="M12 11h16M12 18h16M12 25h9" stroke="#888" stroke-width="3" />
+                <path d="M22 33l2-7L37 13l5 5-13 13z" fill="#f0b83c" stroke="#7a5410" stroke-width="2" />
+              </svg>
+              Text Editor
+            </a>
+          </div>
+        </div>
+        <div class="menu-group">
+          <button type="button" aria-haspopup="true">
+            <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
+              <path d="M4 22h36v14H4z" fill="#555" stroke="#222" stroke-width="2" />
+              <path d="M22 24V12" stroke="#222" stroke-width="4" />
+              <circle cx="22" cy="9" r="7" fill="#d8342c" stroke="#7d1a16" stroke-width="2" />
+              <circle cx="33" cy="29" r="3" fill="#f7d02c" />
+            </svg>
+            Games
+          </button>
+          <div class="submenu" role="group" aria-label="Games">
+            <a href="/#mines">
+              <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
+                <path d="M22 3v34M5 20h34M10 8l24 24M34 8L10 32" stroke="#222" stroke-width="4" />
+                <circle cx="22" cy="20" r="11" fill="#222" />
+                <circle cx="18" cy="16" r="3" fill="#fff" />
+              </svg>
+              Mines
+            </a>
+          </div>
+        </div>
+        <div class="menu-group">
+          <button type="button" aria-haspopup="true">
+            <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
+              <circle cx="22" cy="20" r="17" fill="#6f98d4" stroke="#2c4f86" stroke-width="2" />
+              <path
+                d="M5 20h34M22 3v34M22 3c-12 10-12 24 0 34M22 3c12 10 12 24 0 34"
+                fill="none"
+                stroke="#fff"
+                stroke-width="2"
+              />
+            </svg>
+            Internet
+          </button>
+          <div class="submenu" role="group" aria-label="Internet">
+            <a href="/#gaim">
+              <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
+                <circle cx="22" cy="10" r="8" fill="#f7d02c" stroke="#7a5c10" stroke-width="2" />
+                <path d="M8 38c0-25 28-25 28 0z" fill="#f7d02c" stroke="#7a5c10" stroke-width="2" />
+              </svg>
+              Gaim
+            </a>
+          </div>
+        </div>
+        <div class="menu-group">
+          <button type="button" aria-haspopup="true">
+            <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
+              <path d="M4 4h36v32H4z" fill="#efebe7" stroke="#555" stroke-width="2" />
+              <path d="M12 9v22M22 9v22M32 9v22" stroke="#888" stroke-width="3" />
+              <path d="M8 24h8M18 14h8M28 20h8" stroke="#2c4f86" stroke-width="6" />
+            </svg>
+            Preferences
+          </button>
+          <div class="submenu" role="group" aria-label="Preferences">
+            <Beryl />
+            <a href="/#background">
+              <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
+                <path d="M2 4h40v32H2z" fill="#7fb0e8" stroke="#555" stroke-width="2" />
+                <circle cx="32" cy="13" r="5" fill="#f7d02c" />
+                <path d="M3 35l12-16 9 11 6-6 11 11z" fill="#4ca33a" />
+              </svg>
+              Desktop Background
+            </a>
+          </div>
+        </div>
+        <div class="menu-group">
+          <button type="button" aria-haspopup="true">
+            <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
+              <path d="M22 4v32M6 20h32M11 9l22 22M33 9L11 31" stroke="#777" stroke-width="7" />
+              <circle cx="22" cy="20" r="11" fill="#b9b4ab" stroke="#555" stroke-width="2" />
+              <circle cx="22" cy="20" r="4" fill="#fff" stroke="#555" stroke-width="2" />
+            </svg>
+            System Tools
+          </button>
+          <div class="submenu" role="group" aria-label="System Tools">
+            <a href="/#work">
+              <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
+                <path d="M2 6h15l4 4h21v27H2z" fill="#6f98d4" stroke="#2c4f86" stroke-width="2" />
+                <path d="M2 14h40v23H2z" fill="#9dbde9" stroke="#2c4f86" stroke-width="2" />
+              </svg>
+              File Browser
+            </a>
+            <a href="/#terminal">
+              <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
+                <path d="M2 3h40v34H2z" fill="#d6d2cb" stroke="#555" stroke-width="2" />
+                <path d="M5 6h34v28H5z" fill="#111" />
+                <path d="M10 12l8 7-8 7M21 27h11" fill="none" stroke="#fff" stroke-width="3" />
+              </svg>
+              Terminal
+            </a>
+          </div>
+        </div>
         <hr />
         <a id="log-out" href="/">
           <svg width="22" height="20" viewBox="0 0 44 40" aria-hidden="true">
@@ -472,8 +546,8 @@ const fullTitle = `${title ?? SITE.title} — ${SITE.name}`;
         turnTo((nextWorkspace + direction + sideCount) % sideCount);
       });
 
-      for (const menu of document.querySelectorAll<HTMLElement>(".menu")) {
-        menu.addEventListener("click", () => menu.hidePopover());
+      for (const item of document.querySelectorAll(".menu :is(a, button):not([aria-haspopup])")) {
+        item.addEventListener("click", () => item.closest<HTMLElement>("[popover]")!.hidePopover());
       }
 
       document.getElementById("log-out")!.addEventListener("click", () => sessionStorage.removeItem("booted"));

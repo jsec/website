@@ -27,10 +27,26 @@
   --selected: #86abd9;
   --link: #1c4f9c;
   --title-dark: #2c4a75;
-  --wallpaper: #22508f url("/wallpaper.svg") center / cover no-repeat;
   --font: "DejaVu Sans", "Bitstream Vera Sans", Verdana, sans-serif;
   --mono: "DejaVu Sans Mono", "Bitstream Vera Sans Mono", monospace;
   color-scheme: light;
+}
+
+:root,
+[data-wallpaper="Bubbles"] {
+  --wallpaper: #22508f url("/wallpapers/bubbles.svg") center / cover no-repeat;
+}
+[data-wallpaper="DNA"] {
+  --wallpaper: #1f5ba8 url("/wallpapers/dna.svg") center / cover no-repeat;
+}
+[data-wallpaper="Human"] {
+  --wallpaper: #9c5f2e url("/wallpapers/human.svg") center / cover no-repeat;
+}
+[data-wallpaper="Dusk"] {
+  --wallpaper: #6b3a78 url("/wallpapers/dusk.svg") center / cover no-repeat;
+}
+[data-wallpaper="No Wallpaper"] {
+  --wallpaper: #5a7a9c;
 }
 
 *,
@@ -109,7 +125,8 @@ button {
 .panel-item:has(+ :popover-open) {
   anchor-name: --open-item;
 }
-[popover] {
+[popover],
+.submenu {
   position: absolute;
   position-anchor: --open-item;
   /* Browsers without anchor() use the fixed position here and in the rules for each menu. */
@@ -123,6 +140,7 @@ button {
   box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.35);
 }
 #applications {
+  overflow: visible;
   left: 162px;
   left: anchor(left);
 }
@@ -152,9 +170,27 @@ button {
   border: 0;
   border-top: 1px solid var(--rule);
 }
-.menu :is(a, button):is(:hover, :focus-visible) {
+.menu :is(a, button):is(:hover, :focus-visible),
+.menu-group:hover > button {
   background: var(--selected);
   color: #000;
+}
+.menu-group {
+  position: relative;
+}
+.menu-group > button::after {
+  content: "▸";
+  margin-left: auto;
+}
+.submenu {
+  display: none;
+  top: -3px;
+  left: 100%;
+  white-space: nowrap;
+}
+.menu-group:hover > .submenu,
+.menu:not(:has(.menu-group:hover)) .menu-group:focus-within > .submenu {
+  display: block;
 }
 html:not(.js) .desktop-only {
   display: none;

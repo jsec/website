@@ -1,0 +1,73 @@
+---
+import Window from "./Window.astro";
+
+const WALLPAPERS = ["Bubbles", "DNA", "Human", "Dusk", "No Wallpaper"];
+---
+
+<Window id="background" title="Desktop Background Preferences" x={320} y={110} width={460} closed>
+  <fieldset class="win-body">
+    <legend>Desktop Wallpaper</legend>
+    {WALLPAPERS.map((name) => (
+      <label>
+        <input type="radio" name="wallpaper" value={name} autocomplete="off" />
+        <span class="thumbnail" data-wallpaper={name} />
+        {name}
+      </label>
+    ))}
+  </fieldset>
+</Window>
+
+<script>
+  const page = document.documentElement;
+
+  for (const choice of document.querySelectorAll<HTMLInputElement>("#background input")) {
+    choice.checked = choice.value === page.dataset.wallpaper;
+
+    choice.addEventListener("change", () => {
+      page.dataset.wallpaper = choice.value;
+      localStorage.setItem("wallpaper", choice.value);
+    });
+  }
+</script>
+
+<style>
+  fieldset {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4px;
+    min-width: 0;
+    padding: 8px;
+  }
+  legend {
+    float: left;
+    grid-column: 1 / -1;
+    padding: 0 4px 4px;
+    font-weight: bold;
+  }
+  label {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+  }
+  label:hover {
+    background: #dce7f5;
+  }
+  label:has(:checked) {
+    background: var(--selected);
+  }
+  input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    appearance: none;
+  }
+  .thumbnail {
+    width: 112px;
+    height: 70px;
+    border: 1px solid #555;
+    background: var(--wallpaper);
+  }
+</style>
