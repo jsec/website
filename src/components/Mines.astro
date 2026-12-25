@@ -144,17 +144,13 @@ import Window from "./Window.astro";
       }
 
       const openedCells = cell.isRevealed ? neighbors.filter((neighbor) => !neighbor.isFlagged) : [cell];
-      const explodedMines = openedCells.filter((opened) => opened.isMine);
+      const hasHitMine = openedCells.some((opened) => opened.isMine);
 
-      if (explodedMines.length > 0) {
+      if (hasHitMine) {
         for (const mine of cells.filter((other) => other.isMine)) {
-          mine.button.className = "revealed";
+          mine.button.className = openedCells.includes(mine) ? "revealed exploded" : "revealed";
           mine.button.textContent = "✹";
           mine.button.ariaLabel = `${positionOf(mine)}, mine`;
-        }
-
-        for (const mine of explodedMines) {
-          mine.button.classList.add("exploded");
         }
 
         endGame("☹", "Boom.");

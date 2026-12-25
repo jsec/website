@@ -1,0 +1,52 @@
+---
+import Window from "./Window.astro";
+
+const THEMES = ["Clearlooks", "Glass", "Obsidian", "Human", "Emerald", "Brushed Metal"];
+---
+
+<Window id="emerald" title="Emerald Theme Manager" x={360} y={150} width={460} closed>
+  <fieldset class="win-body choices">
+    <legend>Window Borders</legend>
+    {THEMES.map((name) => (
+      <label>
+        <input type="radio" name="titlebar" value={name} autocomplete="off" />
+        <span class="thumbnail" data-titlebar={name} aria-hidden="true">
+          <span class="preview">
+            <span class="titlebar">
+              <span />
+              <span class="wbtn minimize" />
+              <span class="wbtn maximize" />
+              <span class="wbtn close">×</span>
+            </span>
+          </span>
+        </span>
+        {name}
+      </label>
+    ))}
+  </fieldset>
+</Window>
+
+<script>
+  const page = document.documentElement;
+
+  for (const choice of document.querySelectorAll<HTMLInputElement>("#emerald input")) {
+    choice.checked = choice.value === page.dataset.titlebar;
+
+    choice.addEventListener("change", () => {
+      page.dataset.titlebar = choice.value;
+      localStorage.setItem("titlebar", choice.value);
+    });
+  }
+</script>
+
+<style>
+  .thumbnail {
+    padding: 10px 8px 0;
+  }
+  .preview {
+    display: block;
+    height: 100%;
+    overflow: hidden;
+    border-bottom: 0;
+  }
+</style>

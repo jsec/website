@@ -49,6 +49,76 @@
   --wallpaper: #5a7a9c;
 }
 
+:root,
+[data-titlebar] {
+  --frame: #3d5a85;
+  --corner: 0;
+  --titlebar: linear-gradient(#8aa8d6, #5d84c0 50%, #4c74b2 51%, #5a82c0);
+  --titlebar-text: #fff;
+  --titlebar-shadow: var(--button-border);
+  --titlebar-blur: none;
+  --button: linear-gradient(#a8c0e4, #6a8fc6);
+  --button-border: var(--title-dark);
+  --button-text: #fff;
+  --button-corner: 3px;
+  --minimize: var(--button);
+  --maximize: var(--button);
+  --close: var(--button);
+}
+[data-titlebar="Glass"] {
+  --frame: rgba(20, 35, 60, 0.7);
+  --corner: 7px;
+  --titlebar: linear-gradient(
+    rgba(110, 140, 190, 0.6),
+    rgba(55, 85, 135, 0.6) 50%,
+    rgba(25, 50, 95, 0.65) 51%,
+    rgba(55, 85, 135, 0.55)
+  );
+  --titlebar-shadow: #000;
+  --titlebar-blur: blur(3px);
+  --button: linear-gradient(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.1));
+  --button-border: rgba(20, 35, 60, 0.6);
+  --close: linear-gradient(#e88a7c, #b3261e);
+}
+[data-titlebar="Obsidian"] {
+  --frame: #000;
+  --corner: 7px;
+  --titlebar: linear-gradient(#6a6a6e, #2e2e32 50%, #0c0c0e 51%, #26262a);
+  --button: linear-gradient(#77777c, #2a2a2e);
+  --button-border: #000;
+  --button-corner: 50%;
+  --close: linear-gradient(#f07a5c, #a3200f);
+}
+[data-titlebar="Human"] {
+  --frame: #6b3d17;
+  --corner: 5px;
+  --titlebar: linear-gradient(#e0a15e, #c47a35 50%, #b56a27 51%, #c98442);
+  --button: linear-gradient(#f0c491, #c98442);
+  --button-border: #6b3d17;
+}
+[data-titlebar="Emerald"] {
+  --frame: #0d4a2b;
+  --corner: 10px;
+  --titlebar: linear-gradient(#8fe0ae, #2f9e62 50%, #14804a 51%, #3db877);
+  --button: linear-gradient(#c4f2d6, #2f9e62);
+  --button-border: #0d4a2b;
+  --button-corner: 50%;
+}
+[data-titlebar="Brushed Metal"] {
+  --frame: #6e6e6e;
+  --corner: 6px;
+  --titlebar:
+    repeating-linear-gradient(rgba(255, 255, 255, 0.25) 0 1px, transparent 1px 3px), linear-gradient(#d8d8d8, #a4a4a4);
+  --titlebar-text: #222;
+  --titlebar-shadow: #eee;
+  --button-border: #555;
+  --button-text: rgba(0, 0, 0, 0.6);
+  --button-corner: 50%;
+  --minimize: linear-gradient(#fbe08a, #e0a21c);
+  --maximize: linear-gradient(#b6e59a, #4ca33a);
+  --close: linear-gradient(#f5a197, #d0382b);
+}
+
 *,
 *::before,
 *::after {
@@ -259,14 +329,18 @@ html:not(.js) .desktop-only {
   text-shadow: none;
 }
 
+.win,
+.preview {
+  background: linear-gradient(transparent 24px, var(--bg) 24px);
+  border: 1px solid var(--frame);
+  border-radius: var(--corner) var(--corner) 0 0;
+}
 .win {
   position: absolute;
   transform-origin: 0 0;
   display: flex;
   flex-direction: column;
   max-height: calc(100% - 24px);
-  background: var(--bg);
-  border: 1px solid #3d5a85;
   box-shadow: 2px 3px 8px rgba(0, 0, 0, 0.45);
   resize: both;
   overflow: hidden;
@@ -300,34 +374,35 @@ html:not(.js) .win:is(:target, :has(:target)) {
   align-items: center;
   gap: 6px;
   padding: 0 4px 0 8px;
-  color: #fff;
+  color: var(--titlebar-text);
   font-weight: bold;
-  text-shadow: 0 1px 0 var(--title-dark);
-  background: linear-gradient(#8aa8d6, #5d84c0 50%, #4c74b2 51%, #5a82c0);
+  text-shadow: 0 1px 0 var(--titlebar-shadow);
+  background: var(--titlebar);
+  backdrop-filter: var(--titlebar-blur);
   user-select: none;
   touch-action: none;
 }
-.titlebar span {
+.titlebar span:first-child {
   flex: 1;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 @media (min-width: 901px) {
-  .win.off .titlebar {
+  .win.off > .titlebar {
     color: var(--muted);
     text-shadow: none;
     background: linear-gradient(#ece9e5, #d6d2cb);
+    backdrop-filter: none;
   }
 }
 .wbtn {
   width: 17px;
   height: 17px;
   padding: 0;
-  border: 1px solid var(--title-dark);
-  border-radius: 3px;
-  background: linear-gradient(#a8c0e4, #6a8fc6);
-  color: #fff;
+  border: 1px solid var(--button-border);
+  border-radius: var(--button-corner);
+  color: var(--button-text);
   font:
     bold 11px/15px Verdana,
     sans-serif;
@@ -338,6 +413,15 @@ html:not(.js) .win:is(:target, :has(:target)) {
 .minimize,
 .maximize {
   position: relative;
+}
+.minimize {
+  background: var(--minimize);
+}
+.maximize {
+  background: var(--maximize);
+}
+.close {
+  background: var(--close);
 }
 .minimize::after {
   content: "";
@@ -362,8 +446,9 @@ html:not(.js) .win:is(:target, :has(:target)) {
   height: 100% !important;
   max-height: none;
   resize: none;
+  border-radius: 0;
 }
-.win.off .wbtn {
+.win.off > .titlebar .wbtn {
   border-color: #8f8a80;
   background: linear-gradient(#f6f4f1, #d9d4cd);
   color: var(--muted);
@@ -396,6 +481,47 @@ html:not(.js) .win:is(:target, :has(:target)) {
   background: #fff;
   border: 1px solid var(--border);
   overflow: auto;
+}
+.choices {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 8px;
+}
+.choices legend {
+  float: left;
+  grid-column: 1 / -1;
+  padding: 0 4px 4px;
+  font-weight: bold;
+}
+.choices label {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+}
+.choices label:hover {
+  background: #dce7f5;
+}
+.choices label:has(:checked) {
+  background: var(--selected);
+}
+.choices input {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  margin: 0;
+  appearance: none;
+}
+.thumbnail {
+  width: 112px;
+  height: 70px;
+  border: 1px solid #555;
+  background: var(--wallpaper);
 }
 .statusbar {
   padding: 3px 8px;
