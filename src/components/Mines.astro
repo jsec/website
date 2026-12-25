@@ -121,10 +121,11 @@ import Window from "./Window.astro";
         return;
       }
 
+      const neighbors = cellsAround(cell);
+
       if (!startedAt) {
         // No mines next to the first click.
-        const safeCells = cellsAround(cell);
-        const candidates = cells.filter((other) => !safeCells.includes(other));
+        const candidates = cells.filter((other) => !neighbors.includes(other));
 
         for (let placedCount = 0; placedCount < MINE_COUNT; placedCount += 1) {
           const [mine] = candidates.splice(Math.floor(Math.random() * candidates.length), 1);
@@ -135,20 +136,35 @@ import Window from "./Window.astro";
         timer = window.setInterval(drawStatus, SECOND);
       }
 
-      if (cell.isMine) {
+      const flagCount = neighbors.filter((neighbor) => neighbor.isFlagged).length;
+      const mineCount = neighbors.filter((neighbor) => neighbor.isMine).length;
+
+      if (cell.isRevealed && flagCount !== mineCount) {
+        return;
+      }
+
+      const openedCells = cell.isRevealed ? neighbors.filter((neighbor) => !neighbor.isFlagged) : [cell];
+      const explodedMines = openedCells.filter((opened) => opened.isMine);
+
+      if (explodedMines.length > 0) {
         for (const mine of cells.filter((other) => other.isMine)) {
           mine.button.className = "revealed";
           mine.button.textContent = "✹";
           mine.button.ariaLabel = `${positionOf(mine)}, mine`;
         }
 
-        cell.button.classList.add("exploded");
+        for (const mine of explodedMines) {
+          mine.button.classList.add("exploded");
+        }
+
         endGame("☹", "Boom.");
 
         return;
       }
 
-      reveal(cell);
+      for (const opened of openedCells) {
+        reveal(opened);
+      }
 
       const hasWon = cells.every((other) => other.isMine || other.isRevealed);
 
